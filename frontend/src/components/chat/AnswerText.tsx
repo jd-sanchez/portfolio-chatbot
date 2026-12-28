@@ -1,8 +1,9 @@
 import Markdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { remarkLineBreaks } from "@/lib/lineBreaks";
 import { completePartialMarkdown } from "@/lib/reveal";
 
-const REMARK_PLUGINS = [remarkGfm];
+const REMARK_PLUGINS = [remarkGfm, remarkLineBreaks];
 
 const COMPONENTS: Components = {
   a: ({ href, children }) => (
