@@ -71,7 +71,7 @@ const PROJECTS = [
     name: "Proxy",
     tagline: "RAG-Powered Portfolio Chatbot",
     period: "Feb 2026",
-    desc: "RAG pipeline using LangChain, ChromaDB, and a fully local FastEmbed model for markdown-aware retrieval, grounding Llama 3.3 70B answers with no embedding API cost.",
+    desc: "RAG pipeline using LangChain, ChromaDB, and a fully local FastEmbed model for markdown-aware retrieval, grounding GPT-OSS 120B answers with no embedding API cost.",
   },
 ];
 
