@@ -1,7 +1,7 @@
 # About Jerico Dane Sanchez
 
 ## Personal Overview
-Jerico Dane Sanchez is a Computer Science student at the University of the Philippines Los Baños (UPLB), graduating in July 2026. He is based in Pateros, Metro Manila, Philippines.
+Jerico Dane Sanchez is a Software Engineer at oboda. He graduated from the University of the Philippines Los Baños (UPLB) in July 2026 with a B.S. in Computer Science. He is based in Pateros, Metro Manila, Philippines.
 
 ## Career Goals
 Jerico is open to full-time junior and entry-level roles in:
@@ -12,11 +12,12 @@ Jerico is open to full-time junior and entry-level roles in:
 He is available for both remote and on-site positions.
 
 ## Academic Background
-- Pursuing B.S. Computer Science at UP Los Baños
-- Expected graduation: July 2026
+- B.S. Computer Science, UP Los Baños
+- Graduated: July 2026
 - Relevant coursework: Software Engineering, Artificial Intelligence, Database Systems, Operating Systems
 
 ## Notable Achievements
+- Currently a Software Engineer at oboda (August 2026 – present), working across multiple enterprise clients, handling client requests directly, and implementing solutions that include speeding up queries.
 - Worked as a Full Stack Developer at CINTERLabs (September 2025 – May 2026), building a Flutter wellness app for UPLB's OH WaW Program serving 11,000+ constituents — with on-device YOLOv11 meal detection and a gamification system.
 - Completed a software engineering internship in Motala, Sweden at Moonchild Productions (MCP), contributing to the Goanna rendering engine's CSS parser in a 100,000+ line C++ codebase.
 - Built Proxy, a RAG-powered portfolio chatbot using LangChain, ChromaDB, and Groq — featuring local embeddings, markdown-aware chunking, cosine-similarity retrieval, and SSE streaming. This is the chatbot answering questions on this site.
@@ -36,5 +37,5 @@ He is available for both remote and on-site positions.
 
 ## Notes for Recruiters
 - Jerico has shipped real production software across mobile (Flutter), web (React/Next.js), and systems (C++) domains.
-- He has real-world experience at a professional open-source engineering team (MCP, Sweden), a startup (Stable Studio, Hong Kong), and CINTERLabs, where he built a wellness platform for UPLB's OH WaW program (11,000+ users).
+- He has real-world experience at oboda, where he currently works with multiple enterprise clients, at a professional open-source engineering team (MCP, Sweden), a startup (Stable Studio, Hong Kong), and CINTERLabs, where he built a wellness platform for UPLB's OH WaW program (11,000+ users).
 - He is comfortable working in async international environments and self-directing across large codebases.

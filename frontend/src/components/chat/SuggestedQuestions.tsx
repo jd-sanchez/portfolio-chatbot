@@ -12,10 +12,10 @@ import { gsap, useGSAP, prefersReducedMotion } from "@/lib/motion";
 import { QuestionButton, type SuggestedQuestion } from "./QuestionButton";
 
 export const SUGGESTED_QUESTIONS: SuggestedQuestion[] = [
+  { Icon: BuildingIcon, label: "Current role", text: "What is he working on at oboda?" },
   { Icon: CapIcon, label: "Thesis", text: "Tell me about his undergraduate thesis" },
   { Icon: GlobeIcon, label: "Internship", text: "What did he work on at Moonchild Productions?" },
   { Icon: ReelIcon, label: "Sinehan", text: "What is Sinehan and how does it work?" },
-  { Icon: BuildingIcon, label: "CINTERLabs", text: "What did he build at CINTERLabs?" },
   { Icon: WrenchIcon, label: "Tech stack", text: "What is his full tech stack?" },
   { Icon: BriefcaseIcon, label: "Experience", text: "Walk me through his work experience" },
 ];

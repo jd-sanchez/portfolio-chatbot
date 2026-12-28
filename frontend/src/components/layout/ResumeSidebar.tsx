@@ -31,6 +31,12 @@ const SKILLS: Record<string, string[]> = {
 
 const EXPERIENCE = [
   {
+    role: "Software Engineer",
+    org: "oboda",
+    period: "Aug 2026 – Present",
+    desc: "Working across multiple enterprise clients, handling their requests directly and implementing solutions, including work that has sped up queries.",
+  },
+  {
     role: "Full Stack Developer",
     org: "CINTERLabs",
     period: "Sep 2025 – May 2026 · Los Baños, Laguna",
@@ -143,6 +149,7 @@ function ResumeBody() {
           <div className="border-b border-ink/30 py-3">
             <p className="font-display">B.S. Computer Science</p>
             <p>University of the Philippines Los Baños</p>
+            <p className="text-xs leading-relaxed text-ink-muted">Graduated July 2026</p>
             <p className="mt-1.5 text-ink-muted">
               Relevant coursework: Software Engineering, Artificial Intelligence, Database
               Systems, Operating Systems

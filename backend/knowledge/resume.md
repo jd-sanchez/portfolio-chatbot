@@ -12,12 +12,18 @@ Full Stack Engineer · AI Engineering · Workflow Automation
 ## Education
 **B.S. Computer Science**
 University of the Philippines Los Baños (UPLB)
-Expected Graduation: July 2026
+Graduated: July 2026
 Relevant Coursework: Software Engineering, Artificial Intelligence, Database Systems, Operating Systems
 
 ---
 
 ## Work Experience
+
+### Software Engineer — oboda (current role)
+**August 2026 – Present**
+- Works as a software engineer across multiple enterprise clients.
+- Handles requests directly from clients.
+- Implements solutions for those clients, including work that has sped up queries.
 
 ### Full Stack Developer — CINTERLabs
 **September 2025 – May 2026 | Los Baños, Laguna**
