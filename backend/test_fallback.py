@@ -77,6 +77,11 @@ class FallbackTest(unittest.TestCase):
         self.assertIn(BACKUP_MODEL, self.ask(PRIMARY_MODEL))
         self.assertEqual(requested_models, [PRIMARY_MODEL, BACKUP_MODEL])
 
+    def test_hides_provider_details_when_both_fail(self):
+        reply = self.ask(PRIMARY_MODEL, BACKUP_MODEL)
+        self.assertIn('"error"', reply)
+        self.assertNotIn(SECRET_DETAIL, reply)
+
 
 if __name__ == "__main__":
     unittest.main()

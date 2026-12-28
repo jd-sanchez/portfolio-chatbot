@@ -6,6 +6,7 @@ endpoint. RAG-specific behavior stays in ingest.py and rag.py.
 
 import asyncio
 import json
+import logging
 import os
 from contextlib import asynccontextmanager
 
@@ -19,6 +20,8 @@ load_dotenv()
 
 from ingest import get_or_create_vector_store
 from rag import stream_rag_response
+
+logger = logging.getLogger("uvicorn.error")
 
 vector_store = None
 
@@ -82,8 +85,10 @@ async def chat(request: ChatRequest):
                 # SSE frames must be separated by a blank line.
                 payload = json.dumps({"token": token})
                 yield f"data: {payload}\n\n"
-        except Exception as e:
-            error_payload = json.dumps({"error": str(e)})
+        except Exception:
+            # Provider errors include account details, so they stay in the logs.
+            logger.exception("Chat reply failed")
+            error_payload = json.dumps({"error": "The assistant is unavailable right now."})
             yield f"data: {error_payload}\n\n"
         finally:
             yield "data: [DONE]\n\n"
