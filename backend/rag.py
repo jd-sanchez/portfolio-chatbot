@@ -33,11 +33,11 @@ async def stream_rag_response(
     vector_store: Chroma,
 ) -> AsyncIterator[str]:
     """Yield a streamed answer grounded in the most relevant Chroma chunks."""
-    # Retrieve the five closest chunks for the current question. Chroma embeds
+    # Retrieve the eight closest chunks for the current question. Chroma embeds
     # the query with the same model used during ingestion.
     docs = vector_store.as_retriever(
         search_type="similarity",
-        search_kwargs={"k": 5},
+        search_kwargs={"k": 8},
     ).invoke(query)
     context = "\n\n---\n\n".join(doc.page_content for doc in docs)
 
