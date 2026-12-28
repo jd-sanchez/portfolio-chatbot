@@ -18,6 +18,8 @@ from ingest import SECTION_SEPARATOR
 PRIMARY_MODEL = "openai/gpt-oss-120b"
 # Groq counts limits per model, so the backup has its own daily allowance.
 BACKUP_MODEL = "openai/gpt-oss-20b"
+# Low, because higher values led to claims the knowledge base doesn't make.
+TEMPERATURE = 0.1
 EARLIER_QUESTIONS_SEARCHED = 2
 CLOSEST_SECTIONS = 8
 # The best matches bring along the other sections of the same project or job history.
@@ -152,8 +154,8 @@ async def stream_rag_response(
     # The model streams partial tokens, which the API forwards directly to the
     # frontend through server-sent events.
     # Retries are off for the primary so a rate limit switches models at once.
-    primary = ChatGroq(model=PRIMARY_MODEL, temperature=0.4, max_retries=0)
-    backup = ChatGroq(model=BACKUP_MODEL, temperature=0.4)
+    primary = ChatGroq(model=PRIMARY_MODEL, temperature=TEMPERATURE, max_retries=0)
+    backup = ChatGroq(model=BACKUP_MODEL, temperature=TEMPERATURE)
     llm = (primary | label_tokens(PRIMARY_MODEL)).with_fallbacks(
         [backup | label_tokens(BACKUP_MODEL)], exceptions_to_handle=(APIError,)
     )
