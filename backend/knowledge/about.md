@@ -3,13 +3,10 @@
 ## Personal Overview
 Jerico Dane Sanchez is a Software Engineer at oboda. He graduated from the University of the Philippines Los Baños (UPLB) in July 2026 with a B.S. in Computer Science. He is based in Pateros, Metro Manila, Philippines.
 
-## Career Goals
-Jerico is open to full-time junior and entry-level roles in:
+## Areas of Focus
 - Full Stack Engineering
 - AI Engineering
 - Workflow Automation
-
-He is available for both remote and on-site positions.
 
 ## Academic Background
 - B.S. Computer Science, UP Los Baños

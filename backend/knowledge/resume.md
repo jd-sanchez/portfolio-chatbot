@@ -4,7 +4,7 @@
 - Email: sanchezjericodane@gmail.com
 - Location: Pateros, Metro Manila, Philippines
 
-## Target Role
+## Areas of Focus
 Full Stack Engineer · AI Engineering · Workflow Automation
 
 ---
