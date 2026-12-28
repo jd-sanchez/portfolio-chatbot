@@ -8,7 +8,7 @@ A RAG-based conversational portfolio assistant for Jerico Dane Sanchez. Recruite
 |-------|------|
 | Frontend | React 18 + TypeScript + Vite + Tailwind CSS |
 | Backend | FastAPI + Python 3.11 |
-| AI / RAG | LangChain + ChromaDB + Groq (llama-3.3-70b) |
+| AI / RAG | LangChain + ChromaDB + Groq (gpt-oss-120b) |
 | Containers | Docker + Docker Compose |
 
 ## Setup

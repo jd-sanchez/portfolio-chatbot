@@ -61,7 +61,7 @@ async def stream_rag_response(
     # The model streams partial tokens, which the API forwards directly to the
     # frontend through server-sent events.
     llm = ChatGroq(
-        model="llama-3.3-70b-versatile",
+        model="openai/gpt-oss-120b",
         temperature=0.4,
         api_key=os.environ["GROQ_API_KEY"],
     )
