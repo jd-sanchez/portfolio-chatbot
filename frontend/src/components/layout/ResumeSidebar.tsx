@@ -14,7 +14,7 @@ interface ResumeSidebarProps {
 const SKILLS: Record<string, string[]> = {
   Languages: ["Python", "JavaScript", "TypeScript", "Dart", "SQL", "C", "C++"],
   Frontend: ["React.js", "Next.js", "Tailwind", "Flutter", "TypeScript"],
-  Backend: ["Node.js", "Express.js", "FastAPI"],
+  Backend: ["Node.js", "Express.js", "NestJS", "Prisma", "FastAPI"],
   "AI / ML": [
     "LangChain",
     "OpenAI API",
@@ -34,7 +34,7 @@ const EXPERIENCE = [
     role: "Software Engineer",
     org: "oboda",
     period: "Aug 2026 – Present",
-    desc: "Working across multiple enterprise clients, handling their requests directly and implementing solutions, including work that has sped up queries.",
+    desc: "Working across multiple enterprise clients, handling their requests directly and implementing solutions, including work that has sped up queries. Mainly TypeScript, React, Next.js, NestJS, Prisma, and the OpenAI API, with Claude Code for workflow.",
   },
   {
     role: "Full Stack Developer",

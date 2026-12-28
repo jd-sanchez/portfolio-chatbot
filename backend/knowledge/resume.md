@@ -24,6 +24,8 @@ Relevant Coursework: Software Engineering, Artificial Intelligence, Database Sys
 - Works as a software engineer across multiple enterprise clients.
 - Handles requests directly from clients.
 - Implements solutions for those clients, including work that has sped up queries.
+- Main stack at oboda: TypeScript, React, Next.js, NestJS, Prisma, and the OpenAI API.
+- Uses Claude Code for AI-assisted development workflow at oboda.
 
 ### Full Stack Developer — CINTERLabs
 **September 2025 – May 2026 | Los Baños, Laguna**
@@ -74,7 +76,7 @@ Python, JavaScript, TypeScript, Dart, SQL, C, C++
 React.js, Next.js, Tailwind, Flutter, TypeScript
 
 ### Backend
-Node.js, Express.js, FastAPI
+Node.js, Express.js, NestJS, Prisma, FastAPI
 
 ### AI / ML
 LangChain, OpenAI API, Groq API, RAG Pipelines, ChromaDB, FastEmbed, Recommendation Systems

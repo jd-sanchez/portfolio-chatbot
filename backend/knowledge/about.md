@@ -14,7 +14,7 @@ Jerico Dane Sanchez is a Software Engineer at oboda. He graduated from the Unive
 - Relevant coursework: Software Engineering, Artificial Intelligence, Database Systems, Operating Systems
 
 ## Notable Achievements
-- Currently a Software Engineer at oboda (August 2026 – present), working across multiple enterprise clients, handling client requests directly, and implementing solutions that include speeding up queries.
+- Currently a Software Engineer at oboda (August 2026 – present), working across multiple enterprise clients, handling client requests directly, and implementing solutions that include speeding up queries. Main stack at oboda: TypeScript, React, Next.js, NestJS, Prisma, and the OpenAI API, with Claude Code for AI-assisted development workflow.
 - Worked as a Full Stack Developer at CINTERLabs (September 2025 – May 2026), building a Flutter wellness app for UPLB's OH WaW Program, built for 11,000+ constituents — with on-device YOLOv11 meal detection and a gamification system.
 - Completed a software engineering internship in Motala, Sweden at Moonchild Productions (MCP), contributing to the Goanna rendering engine's CSS parser in a 100,000+ line C++ codebase.
 - Built Proxy, a RAG-powered portfolio chatbot using LangChain, ChromaDB, and Groq — featuring local embeddings, markdown-aware chunking, cosine-similarity retrieval, and SSE streaming. This is the chatbot answering questions on this site.
