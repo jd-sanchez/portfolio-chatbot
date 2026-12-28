@@ -34,7 +34,7 @@ const EXPERIENCE = [
     role: "Full Stack Developer",
     org: "CINTERLabs",
     period: "Sep 2025 – May 2026 · Los Baños, Laguna",
-    desc: "Building an offline-first Flutter wellness app for university constituents, with on-device YOLOv11 meal detection across 95+ food classes, a gamification system, and an admin event management system secured via Google OAuth and role-based JWT.",
+    desc: "Built an offline-first Flutter wellness app for university constituents, with on-device YOLOv11 meal detection across 95+ food classes, a gamification system, and an admin event management system secured via Google OAuth and role-based JWT.",
   },
   {
     role: "Software Engineering Intern",
