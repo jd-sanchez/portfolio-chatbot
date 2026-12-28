@@ -9,19 +9,26 @@ import json
 import logging
 import os
 from contextlib import asynccontextmanager
+from typing import Literal
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 load_dotenv()
 
 from ingest import get_or_create_vector_store
+from limits import limit_requests
 from rag import stream_rag_response
 
 logger = logging.getLogger("uvicorn.error")
+
+# Keep in step with MAX_QUESTION_LENGTH in the frontend's InputBar.
+MAX_MESSAGE_CHARS = 2000
+MAX_HISTORY_TURNS = 10
+MAX_TURN_CHARS = 4000
 
 vector_store = None
 
@@ -55,6 +62,11 @@ app.add_middleware(
 )
 
 
+class ChatTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str
+
+
 class ChatRequest(BaseModel):
     """Request body for a chat turn.
 
@@ -62,8 +74,8 @@ class ChatRequest(BaseModel):
     context while the latest message is still grounded by retrieved documents.
     """
 
-    message: str
-    history: list[dict] = []
+    message: str = Field(min_length=1, max_length=MAX_MESSAGE_CHARS)
+    history: list[ChatTurn] = []
 
 
 @app.get("/health")
@@ -72,19 +84,24 @@ async def health():
     return {"status": "ok", "vector_store_ready": vector_store is not None}
 
 
-@app.post("/chat")
+@app.post("/chat", dependencies=[Depends(limit_requests)])
 async def chat(request: ChatRequest):
     """Stream a grounded assistant response as server-sent events."""
+    # Long chats are trimmed rather than rejected, so visitors can keep going.
+    recent_history = [
+        {"role": turn.role, "content": turn.content[:MAX_TURN_CHARS]}
+        for turn in request.history[-MAX_HISTORY_TURNS:]
+    ]
+
     async def event_generator():
         try:
-            async for token in stream_rag_response(
+            async for event in stream_rag_response(
                 query=request.message,
-                history=request.history,
+                history=recent_history,
                 vector_store=vector_store,
             ):
                 # SSE frames must be separated by a blank line.
-                payload = json.dumps({"token": token})
-                yield f"data: {payload}\n\n"
+                yield f"data: {json.dumps(event)}\n\n"
         except Exception:
             # Provider errors include account details, so they stay in the logs.
             logger.exception("Chat reply failed")

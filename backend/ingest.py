@@ -5,8 +5,10 @@ records. The stored vectors are reused across app restarts so the backend does
 not need to rebuild embeddings unless the local Chroma database is removed.
 """
 
+import re
 from pathlib import Path
 
+from langchain.schema import Document
 from langchain_community.document_loaders import DirectoryLoader, TextLoader
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain_chroma import Chroma
@@ -21,6 +23,41 @@ COLLECTION_NAME = "portfolio"
 # must be set explicitly at collection-creation time — it cannot be changed
 # on an existing collection, only at rebuild.
 COLLECTION_METADATA = {"hnsw:space": "cosine"}
+SECTION_SEPARATOR = " › "
+
+HEADING_PATTERN = re.compile(r"^(#{1,3}) (.+)$", re.MULTILINE)
+
+
+def add_headings(chunk: Document, headings: list[tuple[int, int, str]]) -> None:
+    """Name the section a chunk came from, and restore headings the split cut off.
+
+    headings holds the position, level and text of each heading in the file.
+    """
+    start = chunk.metadata["start_index"]
+    end = start + len(chunk.page_content)
+
+    enclosing: dict[int, str] = {}
+    for position, level, text in headings:
+        if position >= start:
+            break
+        enclosing = {kept: name for kept, name in enclosing.items() if kept < level}
+        enclosing[level] = text
+
+    own = [
+        (level, text) for position, level, text in headings if start <= position < end and level > 1
+    ]
+    top_level = min((level for level, _ in own), default=4)
+    own_sections = [text for level, text in own if level == top_level]
+    own_subsections = [text for level, text in own if level > top_level]
+    cut_off = [text for level, text in enclosing.items() if 1 < level < top_level]
+
+    # A lone subsection is what the chunk is about, such as one job under Work Experience.
+    subsection = own_subsections if len(own_subsections) == 1 else []
+    section_path = [*cut_off, ", ".join(own_sections), *subsection]
+    chunk.metadata["section"] = SECTION_SEPARATOR.join(filter(None, section_path))
+    chunk.metadata["document"] = Path(chunk.metadata["source"]).stem.capitalize()
+    if cut_off:
+        chunk.page_content = f"{SECTION_SEPARATOR.join(cut_off)}\n\n{chunk.page_content}"
 
 
 def load_and_split_documents():
@@ -40,8 +77,21 @@ def load_and_split_documents():
         chunk_size=800,
         chunk_overlap=100,
         separators=["\n## ", "\n### ", "\n\n", "\n", " "],
+        add_start_index=True,
     )
-    return splitter.split_documents(docs)
+
+    chunks = []
+    for doc in docs:
+        headings = [
+            (match.start(), len(match[1]), match[2])
+            for match in HEADING_PATTERN.finditer(doc.page_content)
+        ]
+        for chunk in splitter.split_documents([doc]):
+            add_headings(chunk, headings)
+            # A file title on its own would waste one of the search's eight places.
+            if chunk.metadata["section"]:
+                chunks.append(chunk)
+    return chunks
 
 
 def build_vector_store() -> Chroma:

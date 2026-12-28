@@ -15,6 +15,7 @@ interface ChatWindowProps {
   onSuggestedQuestion: (question: string) => void;
   onRetry: () => void;
   onShowFull: () => void;
+  onShowInResume: (entryName: string) => void;
 }
 
 export default function ChatWindow({
@@ -23,6 +24,7 @@ export default function ChatWindow({
   onSuggestedQuestion,
   onRetry,
   onShowFull,
+  onShowInResume,
 }: ChatWindowProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const previousScrollTop = useRef(0);
@@ -65,7 +67,7 @@ export default function ChatWindow({
     FOLLOW_UP_COUNT
   );
   const lastIndex = messages.length - 1;
-  const showFollowUps = messages.length > 0 && !streaming && !messages[lastIndex].failed;
+  const showFollowUps = messages.length > 0 && !streaming && !messages[lastIndex].failure;
 
   return (
     <div className="relative flex-1 min-h-0">
@@ -85,6 +87,7 @@ export default function ChatWindow({
                   message={message}
                   onRetry={index === lastIndex ? onRetry : undefined}
                   onShowFull={onShowFull}
+                  onShowInResume={onShowInResume}
                 />
               ))}
             </div>

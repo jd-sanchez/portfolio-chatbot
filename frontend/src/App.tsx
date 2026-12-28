@@ -5,6 +5,10 @@ import ChatWindow from "@/components/chat/ChatWindow";
 import InputBar from "@/components/chat/InputBar";
 import { useTheme } from "@/hooks/useTheme";
 import { useChatStream } from "@/hooks/useChatStream";
+import type { FoundEntry } from "@/types";
+
+// Matches the lg breakpoint, where the resume is always on screen.
+const RESUME_VISIBLE_QUERY = "(min-width: 1024px)";
 
 export default function App() {
   const { dark, toggleTheme } = useTheme();
@@ -21,10 +25,25 @@ export default function App() {
     newChat,
   } = useChatStream();
   const [showResume, setShowResume] = useState(false);
+  const [foundEntry, setFoundEntry] = useState<FoundEntry | null>(null);
+
+  const showInResume = (name: string) => {
+    setFoundEntry({ name });
+    if (!window.matchMedia(RESUME_VISIBLE_QUERY).matches) setShowResume(true);
+  };
+
+  const changeResumeOpen = (open: boolean) => {
+    setShowResume(open);
+    if (!open) setFoundEntry(null);
+  };
 
   return (
     <div className="h-dvh flex overflow-hidden">
-      <ResumeSidebar open={showResume} onOpenChange={setShowResume} />
+      <ResumeSidebar
+        foundEntry={foundEntry}
+        open={showResume}
+        onOpenChange={changeResumeOpen}
+      />
 
       <div className="flex flex-col flex-1 min-w-0">
         <Header
@@ -42,6 +61,7 @@ export default function App() {
           onSuggestedQuestion={askSuggested}
           onRetry={retry}
           onShowFull={showFullReply}
+          onShowInResume={showInResume}
         />
 
         <InputBar

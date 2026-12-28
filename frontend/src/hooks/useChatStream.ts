@@ -1,9 +1,13 @@
 import { useRef, useState } from "react";
 import { prefersReducedMotion } from "@/lib/motion";
 import { advanceReveal } from "@/lib/reveal";
-import type { Message } from "@/types";
+import type { Message, Trace } from "@/types";
 
 const API_BASE = import.meta.env.VITE_API_URL ?? "";
+const TOO_MANY_REQUESTS = 429;
+const DEFAULT_FAILURE = "Something went wrong and the answer couldn't be finished.";
+
+class QuestionLimitError extends Error {}
 
 interface Reply {
   received: string;
@@ -12,9 +16,14 @@ interface Reply {
   controller: AbortController;
 }
 
-async function receiveReply(reply: Reply, message: string, previous: Message[]) {
-  const history = previous.flatMap(({ role, content, failed }) =>
-    content && !failed ? [{ role, content }] : []
+async function receiveReply(
+  reply: Reply,
+  message: string,
+  previous: Message[],
+  onTrace: (trace: Trace) => void
+) {
+  const history = previous.flatMap(({ role, content, failure }) =>
+    content && !failure ? [{ role, content }] : []
   );
   const response = await fetch(`${API_BASE}/chat`, {
     method: "POST",
@@ -23,6 +32,10 @@ async function receiveReply(reply: Reply, message: string, previous: Message[]) 
     signal: reply.controller.signal,
   });
 
+  if (response.status === TOO_MANY_REQUESTS) {
+    const { detail }: { detail: string } = await response.json();
+    throw new QuestionLimitError(detail);
+  }
   if (!response.ok || !response.body) {
     throw new Error(`Server error: ${response.status}`);
   }
@@ -30,6 +43,7 @@ async function receiveReply(reply: Reply, message: string, previous: Message[]) 
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
+  let trace: Trace = {};
 
   while (true) {
     const { done, value } = await reader.read();
@@ -41,8 +55,12 @@ async function receiveReply(reply: Reply, message: string, previous: Message[]) 
 
     for (const line of lines) {
       if (!line.startsWith("data: {")) continue;
-      const event: { token?: string; error?: string } = JSON.parse(line.slice(6));
+      const event: { token?: string; error?: string; trace?: Trace } = JSON.parse(line.slice(6));
       if (event.error) throw new Error(event.error);
+      if (event.trace) {
+        trace = { ...trace, ...event.trace };
+        onTrace(trace);
+      }
       reply.received += event.token ?? "";
     }
   }
@@ -103,7 +121,7 @@ export function useChatStream() {
 
     try {
       await Promise.all([
-        receiveReply(reply, question, previous),
+        receiveReply(reply, question, previous, (trace) => updateReply({ trace })),
         revealReply(reply, (content) => updateReply({ content })),
       ]);
     } catch (error) {
@@ -111,7 +129,9 @@ export function useChatStream() {
       if (!stoppedByVisitor) {
         reply.controller.abort();
         console.error("[Proxy] stream error:", error);
-        updateReply({ failed: true });
+        updateReply({
+          failure: error instanceof QuestionLimitError ? error.message : DEFAULT_FAILURE,
+        });
       }
     } finally {
       updateReply({ streaming: false });

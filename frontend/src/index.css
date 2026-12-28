@@ -6,13 +6,17 @@
 /* True black/white flip — no navy, no glow. */
 
 :root {
+  color-scheme: light;
   --paper: 251 251 249;
   --paper-alt: 237 236 231;
   --ink: 10 10 10;
   --muted: 92 92 92;
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-unfold: cubic-bezier(0.4, 0, 0.1, 1);
 }
 
 html.dark {
+  color-scheme: dark;
   --paper: 10 10 10;
   --paper-alt: 24 24 22;
   --ink: 244 244 242;
@@ -47,15 +51,56 @@ html.dark {
 @layer components {
   .chat-column { @apply mx-auto w-full max-w-[720px] px-4 sm:px-6; }
 
-  .resume-entry summary::-webkit-details-marker { display: none; }
-  .resume-entry summary::after {
-    content: "+";
-    @apply font-display text-xl leading-none;
-  }
-  .resume-entry[open] summary::after { content: "\2212"; }
-  .resume-entry summary:hover .resume-entry-title {
+  .disclosure > summary::-webkit-details-marker { display: none; }
+  .disclosure > summary:hover .disclosure-title {
     @apply underline decoration-2 underline-offset-4;
   }
+
+  /* A drawn plus whose upright shrinks away to leave a minus. */
+  .disclosure > summary::after,
+  .toggle-mark::after {
+    content: "";
+    flex-shrink: 0;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-top: 0.2rem;
+    background:
+      linear-gradient(currentColor 0 0) center / 100% 3px no-repeat,
+      linear-gradient(currentColor 0 0) center / 3px 100% no-repeat;
+    transition: background-size 200ms var(--ease-settle);
+  }
+  .toggle-mark::after { margin-top: 0; width: 0.625rem; height: 0.625rem; background-size: 100% 2px, 2px 100%; }
+  .disclosure[open] > summary::after { background-size: 100% 3px, 3px 0; }
+  .toggle-mark[aria-expanded="true"]::after { background-size: 100% 2px, 2px 0; }
+
+  /* Rows can animate between 0fr and 1fr in every browser; height: auto can't.
+     Each needs a single child with .reveal-content. */
+  .reveal,
+  .disclosure::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition:
+      grid-template-rows 240ms var(--ease-unfold),
+      visibility 240ms,
+      content-visibility 240ms allow-discrete;
+  }
+  .reveal { visibility: hidden; }
+  .reveal[data-open="true"] { visibility: visible; }
+  .reveal[data-open="true"],
+  .disclosure[open]::details-content {
+    grid-template-rows: 1fr;
+    transition-duration: 400ms;
+  }
+  .reveal-content { min-height: 0; overflow: hidden; }
+
+  /* Bars draw out from the left once the panel around them opens. */
+  .draw-in { transform: scaleX(0); transform-origin: left; }
+  .reveal[data-open="true"] .draw-in {
+    transform: none;
+    transition: transform 600ms var(--ease-settle) calc(120ms + var(--draw-delay, 0ms));
+  }
+
+  .entry-found { animation: entry-found 2s ease-out; }
 }
 
 /* ─── Answers ──────────────────────────────────────────────────────────────── */
@@ -127,12 +172,22 @@ html.dark {
   }
 }
 
+@keyframes entry-found {
+  0%, 40% { box-shadow: -0.5rem 0 0 rgb(var(--paper)), -0.75rem 0 0 theme("colors.accent.DEFAULT"); }
+  100% { box-shadow: -0.5rem 0 0 rgb(var(--paper)), -0.75rem 0 0 transparent; }
+}
+
 /* ─── Motion ──────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
+  /* Kept apart because a browser without this selector would drop the rule above. */
+  .disclosure::details-content { transition-duration: 0.01ms !important; }
+  /* Only its colour fades, and it's the one sign of which entry was found. */
+  .entry-found { animation-duration: 2s !important; }
 }

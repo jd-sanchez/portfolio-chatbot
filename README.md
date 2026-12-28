@@ -80,6 +80,7 @@ portfolio-chatbot/
     ├── requirements.txt
     ├── main.py        ← FastAPI app + /chat + /health
     ├── rag.py         ← LangChain RAG chain
+    ├── limits.py      ← Per-visitor question limits
     ├── ingest.py      ← Knowledge base ingestion (cosine-similarity Chroma index)
     └── knowledge/
         ├── resume.md
@@ -109,11 +110,18 @@ portfolio-chatbot/
 
 **Response:** `text/event-stream` (SSE)
 ```
+data: {"trace": {"sources": [{"document": "Resume", "section": "Technical Skills", "text": "...", "similarity": 0.74, "related": false}], "search_ms": 12}}
+data: {"trace": {"model": "openai/gpt-oss-120b", "used_backup": false, "first_token_ms": 380}}
 data: {"token": "Jerico"}
 data: {"token": " knows"}
 ...
+data: {"trace": {"total_ms": 2100}}
 data: [DONE]
 ```
+
+Limits: questions can be up to 2,000 characters, and each visitor gets 10 questions a minute and 30 a day. Past that, `/chat` returns `429`. Change the request limits in `backend/limits.py`.
+
+The `trace` events feed "How I found this" under each answer.
 
 ## Development Notes
 

@@ -1,81 +1,19 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { CloseIcon } from "@/components/icons";
+import { prefersReducedMotion } from "@/lib/motion";
+import { EXPERIENCE, PROJECTS, SKILLS } from "@/lib/resume";
+import type { FoundEntry } from "@/types";
 
 interface ResumeSidebarProps {
+  foundEntry: FoundEntry | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
-
-const SKILLS: Record<string, string[]> = {
-  Languages: ["Python", "JavaScript", "TypeScript", "Dart", "SQL", "C", "C++"],
-  Frontend: ["React.js", "Next.js", "Tailwind", "Flutter", "TypeScript"],
-  Backend: ["Node.js", "Express.js", "NestJS", "Prisma", "FastAPI"],
-  "AI / ML": [
-    "LangChain",
-    "OpenAI API",
-    "Groq API",
-    "RAG Pipelines",
-    "ChromaDB",
-    "FastEmbed",
-    "Recommendation Systems",
-  ],
-  "AI workflow": ["Claude Code", "n8n", "Label Studio"],
-  Databases: ["MongoDB", "Supabase", "Firebase", "PostgreSQL", "SQLite", "MySQL"],
-  "Cloud & DevOps": ["AWS (S3, Lambda)", "Docker", "Git", "GitHub"],
-};
-
-const EXPERIENCE = [
-  {
-    role: "Software Engineer",
-    org: "oboda",
-    period: "Aug 2026 – Present",
-    desc: "Working across multiple enterprise clients, handling their requests directly and implementing solutions. Mainly TypeScript, React, Next.js, NestJS, Prisma, and the OpenAI API, with Claude Code for workflow.",
-  },
-  {
-    role: "Full Stack Developer",
-    org: "CINTERLabs",
-    period: "Sep 2025 – May 2026 · Los Baños, Laguna",
-    desc: "Built an offline-first Flutter wellness app for university constituents, with on-device YOLOv11 meal detection across 95+ food classes, a gamification system, and an admin event management system secured via Google OAuth and role-based JWT.",
-  },
-  {
-    role: "Software Engineering Intern",
-    org: "Moonchild Productions",
-    period: "Jun – Jul 2025 · Motala, Sweden",
-    desc: "Extended the Goanna rendering engine's CSS parser to support 5 comparison operators in production and eliminated a legacy vendor-prefixed dead codepath, working across a large C++ browser engine codebase.",
-  },
-  {
-    role: "Full Stack Developer",
-    org: "Stable Studio",
-    period: "Nov 2024 – Mar 2025 · Hong Kong",
-    desc: "Delivered full-stack internal web applications for paid client projects on a 3-person team, owning schema design and Next.js + Tailwind frontend implementation end to end.",
-  },
-];
-
-const PROJECTS = [
-  {
-    name: "Rubric",
-    tagline: "AI-Powered Essay Feedback Platform",
-    period: "May 2026",
-    desc: "Full-stack platform (Next.js, FastAPI, Supabase, AWS S3/Lambda, Groq) automating rubric-based essay feedback, with an async PDF pipeline via S3 triggers, Lambda, and Llama 3.3 70B.",
-  },
-  {
-    name: "Sinehan",
-    tagline: "AI Movie Recommendation Web App",
-    period: "Mar 2026",
-    desc: "Grew to 30+ users with weekly personalized email digests via n8n. A 4-step AI pipeline interprets mood, generates title candidates via Groq, and enriches them with TMDb metadata.",
-  },
-  {
-    name: "Proxy",
-    tagline: "RAG-Powered Portfolio Chatbot",
-    period: "Feb 2026",
-    desc: "RAG pipeline using LangChain, ChromaDB, and a fully local FastEmbed model for markdown-aware retrieval, grounding GPT-OSS 120B answers with no embedding API cost.",
-  },
-];
 
 interface ResumeEntryProps {
   title: string;
@@ -83,19 +21,38 @@ interface ResumeEntryProps {
   period: string;
   desc: string;
   defaultOpen?: boolean;
+  found: FoundEntry | null;
 }
 
-function ResumeEntry({ title, subtitle, period, desc, defaultOpen }: ResumeEntryProps) {
+function ResumeEntry({ title, subtitle, period, desc, defaultOpen, found }: ResumeEntryProps) {
+  const entryRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    const entry = entryRef.current;
+    if (!found || !entry) return;
+
+    entry.open = true;
+    entry.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    entry.classList.add("entry-found");
+    return () => entry.classList.remove("entry-found");
+  }, [found]);
+
   return (
-    <details open={defaultOpen} className="resume-entry border-b border-ink/30 text-sm">
+    <details
+      ref={entryRef}
+      open={defaultOpen}
+      className="disclosure scroll-mt-5 border-b border-ink/30 text-sm"
+    >
       <summary className="focus-brutal flex cursor-pointer list-none justify-between gap-3 py-3">
         <span>
-          <span className="resume-entry-title block font-display">{title}</span>
+          <span className="disclosure-title block font-display">{title}</span>
           <span className="block">{subtitle}</span>
           <span className="block text-xs leading-relaxed text-ink-muted">{period}</span>
         </span>
       </summary>
-      <p className="pb-4 text-ink-muted">{desc}</p>
+      <div className="reveal-content">
+        <p className="pb-4 text-ink-muted">{desc}</p>
+      </div>
     </details>
   );
 }
@@ -109,7 +66,9 @@ function ResumeSection({ title, children }: { title: string; children: ReactNode
   );
 }
 
-function ResumeBody() {
+function ResumeBody({ foundEntry }: Pick<ResumeSidebarProps, "foundEntry">) {
+  const foundWhen = (entryName: string) => (foundEntry?.name === entryName ? foundEntry : null);
+
   return (
     <ScrollArea className="min-h-0 flex-1">
       <div className="px-6 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-5 text-sm">
@@ -124,13 +83,21 @@ function ResumeBody() {
               period={period}
               desc={desc}
               defaultOpen={index === 0}
+              found={foundWhen(org)}
             />
           ))}
         </ResumeSection>
 
         <ResumeSection title="Projects">
           {PROJECTS.map(({ name, tagline, period, desc }) => (
-            <ResumeEntry key={name} title={name} subtitle={tagline} period={period} desc={desc} />
+            <ResumeEntry
+              key={name}
+              title={name}
+              subtitle={tagline}
+              period={period}
+              desc={desc}
+              found={foundWhen(name)}
+            />
           ))}
         </ResumeSection>
 
@@ -187,7 +154,7 @@ function ResumeHeader({ TitleTag, closeButton }: ResumeHeaderProps) {
   );
 }
 
-export function ResumeSidebar({ open, onOpenChange }: ResumeSidebarProps) {
+export function ResumeSidebar({ foundEntry, open, onOpenChange }: ResumeSidebarProps) {
   return (
     <>
       <aside
@@ -195,7 +162,7 @@ export function ResumeSidebar({ open, onOpenChange }: ResumeSidebarProps) {
         className="hidden w-[352px] shrink-0 flex-col border-r-3 border-ink bg-paper lg:flex"
       >
         <ResumeHeader TitleTag="h2" />
-        <ResumeBody />
+        <ResumeBody foundEntry={foundEntry} />
       </aside>
 
       <Sheet open={open} onOpenChange={onOpenChange}>
@@ -216,7 +183,7 @@ export function ResumeSidebar({ open, onOpenChange }: ResumeSidebarProps) {
               </Button>
             }
           />
-          <ResumeBody />
+          <ResumeBody foundEntry={foundEntry} />
         </SheetContent>
       </Sheet>
     </>

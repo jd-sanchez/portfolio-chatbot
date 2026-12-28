@@ -57,8 +57,13 @@ from fastapi.testclient import TestClient
 
 import main
 
+SECTION = SimpleNamespace(
+    page_content="Built Sinehan",
+    metadata={"document": "Projects", "section": "Sinehan"},
+)
 main.vector_store = SimpleNamespace(
-    as_retriever=lambda **options: SimpleNamespace(invoke=lambda query: [])
+    get=lambda include: {"ids": ["1"]},
+    similarity_search_with_score=lambda query, k: [(SECTION, 0.25)],
 )
 
 
@@ -69,6 +74,10 @@ class FallbackTest(unittest.TestCase):
         requested_models.clear()
         return TestClient(main.app).post("/chat", json={"message": "hi"}).text
 
+    def ask_for_events(self, *limited_models):
+        lines = self.ask(*limited_models).splitlines()
+        return [json.loads(line.removeprefix("data: ")) for line in lines if line.startswith("data: {")]
+
     def test_uses_primary_model_when_available(self):
         self.assertIn(PRIMARY_MODEL, self.ask())
         self.assertEqual(requested_models, [PRIMARY_MODEL])
@@ -76,6 +85,34 @@ class FallbackTest(unittest.TestCase):
     def test_falls_back_when_primary_is_rate_limited(self):
         self.assertIn(BACKUP_MODEL, self.ask(PRIMARY_MODEL))
         self.assertEqual(requested_models, [PRIMARY_MODEL, BACKUP_MODEL])
+
+    def test_explains_how_the_answer_was_made(self):
+        search, reply, token, finish = self.ask_for_events()
+        self.assertEqual(
+            search["trace"]["sources"],
+            [
+                {
+                    "document": "Projects",
+                    "section": "Sinehan",
+                    "text": "Built Sinehan",
+                    "similarity": 0.75,
+                    "related": False,
+                }
+            ],
+        )
+        self.assertEqual(reply["trace"]["model"], PRIMARY_MODEL)
+        self.assertFalse(reply["trace"]["used_backup"])
+        self.assertEqual(token, {"token": PRIMARY_MODEL})
+        self.assertLessEqual(reply["trace"]["first_token_ms"], finish["trace"]["total_ms"])
+
+    def test_says_when_the_backup_replied(self):
+        reply = self.ask_for_events(PRIMARY_MODEL)[1]["trace"]
+        self.assertEqual((reply["model"], reply["used_backup"]), (BACKUP_MODEL, True))
+
+    def test_still_shows_sources_when_both_models_fail(self):
+        search, failure = self.ask_for_events(PRIMARY_MODEL, BACKUP_MODEL)
+        self.assertTrue(search["trace"]["sources"])
+        self.assertIn("error", failure)
 
     def test_hides_provider_details_when_both_fail(self):
         reply = self.ask(PRIMARY_MODEL, BACKUP_MODEL)

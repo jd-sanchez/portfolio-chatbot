@@ -4,16 +4,24 @@ The function in this module retrieves relevant knowledge-base chunks, injects
 them into the final user message, and streams tokens from Groq's chat model.
 """
 
-from typing import AsyncIterator
+from time import perf_counter
+from typing import AsyncIterator, Callable
 
 from groq import APIError
 from langchain_groq import ChatGroq
-from langchain.schema import HumanMessage, AIMessage, SystemMessage
+from langchain.schema import AIMessage, Document, HumanMessage, SystemMessage
 from langchain_chroma import Chroma
+from langchain_core.messages import AIMessageChunk
+
+from ingest import SECTION_SEPARATOR
 
 PRIMARY_MODEL = "openai/gpt-oss-120b"
 # Groq counts limits per model, so the backup has its own daily allowance.
 BACKUP_MODEL = "openai/gpt-oss-20b"
+EARLIER_QUESTIONS_SEARCHED = 2
+CLOSEST_SECTIONS = 8
+# The best matches bring along the other sections of the same project or job history.
+MATCHES_EXPANDED = 5
 
 # The assistant is intentionally constrained to retrieved portfolio context so
 # it does not invent credentials, projects, or contact details.
@@ -34,19 +42,76 @@ or project. Always refer to Jerico in \
 third person."""
 
 
+def build_search_query(query: str, history: list[dict]) -> str:
+    """Add the visitor's last questions, so "what stack did it use?" finds "it"."""
+    earlier_questions = [turn["content"] for turn in history if turn["role"] == "user"]
+    # The latest question goes first because the embedding model cuts off long text.
+    return "\n".join([query, *earlier_questions[-EARLIER_QUESTIONS_SEARCHED:]])
+
+
+def rank_sections(
+    query: str, history: list[dict], vector_store: Chroma
+) -> list[tuple[Document, float]]:
+    """Return every section with its cosine distance, closest first."""
+    section_count = len(vector_store.get(include=[])["ids"])
+    return vector_store.similarity_search_with_score(
+        build_search_query(query, history), k=section_count
+    )
+
+
+def choose_sources(ranked: list[tuple[Document, float]]) -> list[dict]:
+    """Pick the closest sections, plus the rest of the topics that matched best.
+
+    A question like "tell me about his thesis" only resembles the thesis
+    overview, so its other sections would be missed on similarity alone.
+    """
+    def topic(doc: Document) -> tuple[str, str]:
+        return doc.metadata["document"], doc.metadata["section"].split(SECTION_SEPARATOR)[0]
+
+    best_topics = {topic(doc) for doc, _ in ranked[:MATCHES_EXPANDED]}
+    return [
+        {
+            "document": doc.metadata["document"],
+            "section": doc.metadata["section"],
+            "text": doc.page_content,
+            "similarity": round(1 - cosine_distance, 2),
+            "related": position >= CLOSEST_SECTIONS,
+        }
+        for position, (doc, cosine_distance) in enumerate(ranked)
+        if position < CLOSEST_SECTIONS or topic(doc) in best_topics
+    ]
+
+
+def label_tokens(model: str) -> Callable[[AsyncIterator[AIMessageChunk]], AsyncIterator[tuple[str, str]]]:
+    """Pair each token with its model, because Groq's client doesn't say which one replied."""
+    async def label(chunks: AsyncIterator[AIMessageChunk]) -> AsyncIterator[tuple[str, str]]:
+        async for chunk in chunks:
+            if chunk.content:
+                yield model, chunk.content
+
+    return label
+
+
 async def stream_rag_response(
     query: str,
     history: list[dict],
     vector_store: Chroma,
-) -> AsyncIterator[str]:
-    """Yield a streamed answer grounded in the most relevant Chroma chunks."""
-    # Retrieve the eight closest chunks for the current question. Chroma embeds
-    # the query with the same model used during ingestion.
-    docs = vector_store.as_retriever(
-        search_type="similarity",
-        search_kwargs={"k": 8},
-    ).invoke(query)
-    context = "\n\n---\n\n".join(doc.page_content for doc in docs)
+) -> AsyncIterator[dict]:
+    """Yield a streamed answer grounded in the most relevant Chroma chunks.
+
+    Answer text arrives as token events. Trace events around it say how the
+    answer was made: the sections searched, the model that replied, and timings.
+    """
+    started = perf_counter()
+
+    def elapsed_ms() -> int:
+        return round((perf_counter() - started) * 1000)
+
+    ranked = rank_sections(query, history, vector_store)
+    sources = choose_sources(ranked)
+    context = "\n\n---\n\n".join(source["text"] for source in sources)
+    section_names = "; ".join(dict.fromkeys(doc.metadata["section"] for doc, _ in ranked))
+    yield {"trace": {"sources": sources, "search_ms": elapsed_ms()}}
 
     # Replay prior turns before the augmented latest question so the model has
     # conversational context without replacing document grounding.
@@ -61,6 +126,8 @@ async def stream_rag_response(
 
     augmented_query = (
         f"Context from Jerico's knowledge base:\n\n{context}\n\n"
+        f"Names of all sections in the knowledge base, for questions about "
+        f"everything he has done: {section_names}\n\n"
         f"Question: {query}"
     )
     messages.append(HumanMessage(content=augmented_query))
@@ -70,8 +137,21 @@ async def stream_rag_response(
     # Retries are off for the primary so a rate limit switches models at once.
     primary = ChatGroq(model=PRIMARY_MODEL, temperature=0.4, max_retries=0)
     backup = ChatGroq(model=BACKUP_MODEL, temperature=0.4)
-    llm = primary.with_fallbacks([backup], exceptions_to_handle=(APIError,))
+    llm = (primary | label_tokens(PRIMARY_MODEL)).with_fallbacks(
+        [backup | label_tokens(BACKUP_MODEL)], exceptions_to_handle=(APIError,)
+    )
 
-    async for chunk in llm.astream(messages):
-        if chunk.content:
-            yield chunk.content
+    replying = False
+    async for model, token in llm.astream(messages):
+        if not replying:
+            replying = True
+            yield {
+                "trace": {
+                    "model": model,
+                    "used_backup": model == BACKUP_MODEL,
+                    "first_token_ms": elapsed_ms(),
+                }
+            }
+        yield {"token": token}
+
+    yield {"trace": {"total_ms": elapsed_ms()}}

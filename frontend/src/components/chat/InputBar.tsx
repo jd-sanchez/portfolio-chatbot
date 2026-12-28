@@ -2,6 +2,9 @@ import { useRef, useEffect, KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
+// Keep in step with MAX_MESSAGE_CHARS in backend/main.py.
+const MAX_QUESTION_LENGTH = 2000;
+
 interface InputBarProps {
   value: string;
   onChange: (val: string) => void;
@@ -34,6 +37,7 @@ export default function InputBar({ value, onChange, onSubmit, onStop, streaming 
           <Textarea
             ref={textareaRef}
             rows={1}
+            maxLength={MAX_QUESTION_LENGTH}
             value={value}
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -49,6 +53,11 @@ export default function InputBar({ value, onChange, onSubmit, onStop, streaming 
             {streaming ? "Stop" : "Send"}
           </Button>
         </div>
+        {value.length >= MAX_QUESTION_LENGTH && (
+          <p role="status" className="mt-3 text-sm">
+            Questions can be up to {MAX_QUESTION_LENGTH.toLocaleString()} characters.
+          </p>
+        )}
       </div>
     </div>
   );

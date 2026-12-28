@@ -1,6 +1,7 @@
-import { memo, useRef, useState } from "react";
+import { memo, useId, useRef, useState } from "react";
 import type { Message } from "@/types";
 import { AnswerText } from "./AnswerText";
+import { AnswerTrace } from "./AnswerTrace";
 import { BlinkCursor } from "@/components/BlinkCursor";
 import { Button } from "@/components/ui/button";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/motion";
@@ -31,12 +32,15 @@ interface MessageBubbleProps {
   message: Message;
   onRetry?: () => void;
   onShowFull?: () => void;
+  onShowInResume: (entryName: string) => void;
 }
 
-function MessageBubble({ message, onRetry, onShowFull }: MessageBubbleProps) {
-  const { role, content, streaming = false, failed } = message;
+function MessageBubble({ message, onRetry, onShowFull, onShowInResume }: MessageBubbleProps) {
+  const { role, content, streaming = false, failure, trace } = message;
   const isUser = role === "user";
   const ref = useRef<HTMLDivElement>(null);
+  const [traceOpen, setTraceOpen] = useState(false);
+  const traceId = useId();
 
   useGSAP(
     () => {
@@ -63,7 +67,7 @@ function MessageBubble({ message, onRetry, onShowFull }: MessageBubbleProps) {
   }
 
   const searching = streaming && !content;
-  const stoppedEarly = !streaming && !content && !failed;
+  const stoppedEarly = !streaming && !content && !failure;
 
   return (
     <div ref={ref} className="mt-8">
@@ -82,9 +86,9 @@ function MessageBubble({ message, onRetry, onShowFull }: MessageBubbleProps) {
 
       {stoppedEarly && <p className="text-sm text-ink-muted">Stopped before an answer came back.</p>}
 
-      {failed && (
+      {failure && (
         <p role="alert" className="mt-4 text-sm">
-          Something went wrong and the answer couldn't be finished.
+          {failure}
         </p>
       )}
 
@@ -95,12 +99,32 @@ function MessageBubble({ message, onRetry, onShowFull }: MessageBubbleProps) {
           </Button>
         )}
         {!streaming && content && <CopyButton text={content} />}
-        {!streaming && onRetry && (failed || stoppedEarly) && (
+        {!streaming && trace && (
+          <Button
+            variant="text"
+            size="text"
+            className="toggle-mark"
+            aria-expanded={traceOpen}
+            aria-controls={traceId}
+            onClick={() => setTraceOpen(!traceOpen)}
+          >
+            How I found this
+          </Button>
+        )}
+        {!streaming && onRetry && (failure || stoppedEarly) && (
           <Button variant="outline" onClick={onRetry}>
             Try again
           </Button>
         )}
       </div>
+
+      {!streaming && trace && (
+        <div id={traceId} className="reveal" data-open={traceOpen}>
+          <div className="reveal-content">
+            <AnswerTrace trace={trace} onShowInResume={onShowInResume} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
