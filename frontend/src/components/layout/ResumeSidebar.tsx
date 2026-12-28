@@ -1,11 +1,10 @@
+import type { ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CloseIcon, MailIcon, DownloadIcon } from "@/components/icons";
+import { CloseIcon, DownloadIcon } from "@/components/icons";
 
 interface ResumeSidebarProps {
   open: boolean;
@@ -13,9 +12,9 @@ interface ResumeSidebarProps {
 }
 
 const SKILLS: Record<string, string[]> = {
-  LANGUAGES: ["Python", "JavaScript", "TypeScript", "Dart", "SQL", "C", "C++"],
-  FRONTEND: ["React.js", "Next.js", "Tailwind", "Flutter", "TypeScript"],
-  BACKEND: ["Node.js", "Express.js", "FastAPI"],
+  Languages: ["Python", "JavaScript", "TypeScript", "Dart", "SQL", "C", "C++"],
+  Frontend: ["React.js", "Next.js", "Tailwind", "Flutter", "TypeScript"],
+  Backend: ["Node.js", "Express.js", "FastAPI"],
   "AI / ML": [
     "LangChain",
     "OpenAI API",
@@ -25,28 +24,25 @@ const SKILLS: Record<string, string[]> = {
     "FastEmbed",
     "Recommendation Systems",
   ],
-  "AI WORKFLOW": ["Claude Code", "n8n", "Label Studio"],
-  DATABASES: ["MongoDB", "Supabase", "Firebase", "PostgreSQL", "SQLite", "MySQL"],
-  "CLOUD & DEVOPS": ["AWS (S3, Lambda)", "Docker", "Git", "GitHub"],
+  "AI workflow": ["Claude Code", "n8n", "Label Studio"],
+  Databases: ["MongoDB", "Supabase", "Firebase", "PostgreSQL", "SQLite", "MySQL"],
+  "Cloud & DevOps": ["AWS (S3, Lambda)", "Docker", "Git", "GitHub"],
 };
 
 const EXPERIENCE = [
   {
-    current: false,
     role: "Full Stack Developer",
     org: "CINTERLabs",
     period: "Sep 2025 – May 2026 · Los Baños, Laguna",
     desc: "Building an offline-first Flutter wellness app for university constituents, with on-device YOLOv11 meal detection across 95+ food classes, a gamification system, and an admin event management system secured via Google OAuth and role-based JWT.",
   },
   {
-    current: false,
     role: "Software Engineering Intern",
     org: "Moonchild Productions",
     period: "Jun – Jul 2025 · Motala, Sweden",
     desc: "Extended the Goanna rendering engine's CSS parser to support 5 comparison operators in production and eliminated a legacy vendor-prefixed dead codepath, working across a large C++ browser engine codebase.",
   },
   {
-    current: false,
     role: "Full Stack Developer",
     org: "Stable Studio",
     period: "Nov 2024 – Mar 2025 · Hong Kong",
@@ -75,149 +71,128 @@ const PROJECTS = [
   },
 ];
 
-function SectionLabel({ children }: { children: string }) {
+interface ResumeEntryProps {
+  title: string;
+  subtitle: string;
+  period: string;
+  desc: string;
+  defaultOpen?: boolean;
+}
+
+function ResumeEntry({ title, subtitle, period, desc, defaultOpen }: ResumeEntryProps) {
   return (
-    <div className="flex items-center gap-2 mb-3">
-      <span className="font-display text-2xs text-ink tracking-wide">{children}</span>
-      <Separator className="flex-1" />
-    </div>
+    <details open={defaultOpen} className="resume-entry border-b border-ink/30 text-sm">
+      <summary className="focus-brutal flex cursor-pointer list-none justify-between gap-3 py-3">
+        <span>
+          <span className="resume-entry-title block font-display">{title}</span>
+          <span className="block">{subtitle}</span>
+          <span className="block text-xs leading-relaxed text-ink-muted">{period}</span>
+        </span>
+      </summary>
+      <p className="pb-4 text-ink-muted">{desc}</p>
+    </details>
+  );
+}
+
+function ResumeSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="mt-7">
+      <h3 className="border-b-3 border-ink pb-2 font-display text-base leading-tight">{title}</h3>
+      {children}
+    </section>
   );
 }
 
 function ResumeBody() {
   return (
-    <div className="space-y-6">
-      <section>
-        <SectionLabel>FOCUS</SectionLabel>
-        <div className="flex flex-wrap gap-1.5">
-          {["Full Stack", "AI / ML", "Automation"].map((tag) => (
-            <Badge key={tag} variant="tag">
-              {tag}
-            </Badge>
+    <ScrollArea className="min-h-0 flex-1">
+      <div className="px-6 pb-7 pt-5 text-sm">
+        <p>Full Stack · AI / ML · Automation</p>
+
+        <ResumeSection title="Experience">
+          {EXPERIENCE.map(({ role, org, period, desc }, index) => (
+            <ResumeEntry
+              key={org}
+              title={role}
+              subtitle={org}
+              period={period}
+              desc={desc}
+              defaultOpen={index === 0}
+            />
           ))}
-        </div>
-      </section>
+        </ResumeSection>
 
-      <section>
-        <SectionLabel>EDUCATION</SectionLabel>
-        <div className="surface p-3.5">
-          <p className="text-xs font-bold text-ink">B.S. Computer Science</p>
-          <p className="text-xs text-ink mt-0.5">University of the Philippines Los Baños</p>
-          <p className="text-[11px] text-ink-muted mt-2 leading-relaxed">
-            Relevant coursework: Software Engineering, Artificial Intelligence, Database
-            Systems, Operating Systems
-          </p>
-        </div>
-      </section>
-
-      <section>
-        <SectionLabel>EXPERIENCE</SectionLabel>
-        <div className="space-y-3">
-          {EXPERIENCE.map((job) => (
-            <div key={`${job.org}-${job.role}`} className="surface p-3.5">
-              {job.current && (
-                <div className="flex items-center gap-2 mb-2">
-                  <Badge variant="active">Current</Badge>
-                </div>
-              )}
-              <p className="text-xs font-bold text-ink leading-tight">{job.role}</p>
-              <p className="text-xs text-ink mt-0.5">{job.org}</p>
-              <p className="font-mono text-2xs text-ink-muted mt-1 tracking-wide uppercase">
-                {job.period}
-              </p>
-              <p className="text-[11px] text-ink-muted mt-2 leading-relaxed">{job.desc}</p>
-            </div>
+        <ResumeSection title="Projects">
+          {PROJECTS.map(({ name, tagline, period, desc }) => (
+            <ResumeEntry key={name} title={name} subtitle={tagline} period={period} desc={desc} />
           ))}
-        </div>
-      </section>
+        </ResumeSection>
 
-      <section>
-        <SectionLabel>PROJECTS</SectionLabel>
-        <div className="space-y-3">
-          {PROJECTS.map((p) => (
-            <div key={p.name} className="surface p-3.5">
-              <p className="text-xs font-bold text-ink leading-tight">{p.name}</p>
-              <p className="text-xs text-ink mt-0.5">{p.tagline}</p>
-              <p className="font-mono text-2xs text-ink-muted mt-1 tracking-wide uppercase">
-                {p.period}
-              </p>
-              <p className="text-[11px] text-ink-muted mt-2 leading-relaxed">{p.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section>
-        <SectionLabel>SKILLS</SectionLabel>
-        <div className="space-y-3.5">
-          {Object.entries(SKILLS).map(([category, items]) => (
-            <div key={category} className="surface p-3.5">
-              <p className="font-display text-2xs text-ink tracking-wide mb-2">{category}</p>
-              <div className="flex flex-wrap gap-1">
-                {items.map((item) => (
-                  <span
-                    key={item}
-                    className="px-2 py-0.5 font-mono text-[10px] text-ink border-2 border-ink bg-paper-alt hover:bg-accent hover:text-accent-ink transition-colors cursor-default"
-                  >
-                    {item}
-                  </span>
-                ))}
+        <ResumeSection title="Skills">
+          <dl>
+            {Object.entries(SKILLS).map(([category, items]) => (
+              <div key={category} className="flex gap-3 border-b border-ink/30 py-2">
+                <dt className="w-24 shrink-0 text-ink-muted">{category}</dt>
+                <dd>{items.join(", ")}</dd>
               </div>
-            </div>
-          ))}
-        </div>
-      </section>
-    </div>
+            ))}
+          </dl>
+        </ResumeSection>
+
+        <ResumeSection title="Education">
+          <div className="border-b border-ink/30 py-3">
+            <p className="font-display">B.S. Computer Science</p>
+            <p>University of the Philippines Los Baños</p>
+            <p className="mt-1.5 text-ink-muted">
+              Relevant coursework: Software Engineering, Artificial Intelligence, Database
+              Systems, Operating Systems
+            </p>
+          </div>
+        </ResumeSection>
+      </div>
+    </ScrollArea>
   );
 }
 
-function ResumeHeader({ TitleTag }: { TitleTag: "h2" | typeof DialogPrimitive.Title }) {
+interface ResumeHeaderProps {
+  TitleTag: "h2" | typeof DialogPrimitive.Title;
+  closeButton?: ReactNode;
+}
+
+function ResumeHeader({ TitleTag, closeButton }: ResumeHeaderProps) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex shrink-0 items-start justify-between gap-4 border-b-3 border-ink px-6 pb-5 pt-6 text-sm">
       <div>
-        <TitleTag className="text-sm font-bold text-ink leading-tight">
+        <TitleTag className="mb-3.5 font-display text-3xl leading-none tracking-tight">
           Jerico Dane Sanchez
         </TitleTag>
-        <p className="text-xs font-bold text-ink mt-0.5">Full Stack Developer</p>
-        <p className="text-xs text-ink-muted mt-0.5">Pateros, Metro Manila</p>
+        <p>Full Stack Developer</p>
+        <p className="text-ink-muted">Pateros, Metro Manila</p>
+        <a
+          href="mailto:sanchezjericodane@gmail.com"
+          className="focus-brutal mt-2.5 inline-block underline decoration-2 underline-offset-4 hover:bg-paper-alt"
+        >
+          sanchezjericodane@gmail.com
+        </a>
       </div>
-    </div>
-  );
-}
-
-function ResumeContact() {
-  return (
-    <div className="mt-4 space-y-1.5">
-      <a
-        href="mailto:sanchezjericodane@gmail.com"
-        className="flex items-center gap-2 text-xs text-ink-muted hover:text-accent transition-colors"
-      >
-        <MailIcon className="w-3 h-3 shrink-0" />
-        sanchezjericodane@gmail.com
-      </a>
+      {closeButton}
     </div>
   );
 }
 
 function ResumeFooter() {
   return (
-    <div className="shrink-0 px-5 py-4 border-t-3 border-ink flex gap-2">
-      <a
-        href="/resume.pdf"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="brutal-press flex-1 flex items-center justify-center gap-2 py-2.5 border-3 border-ink bg-accent text-accent-ink brutal-shadow-sm cursor-pointer"
-      >
-        <span className="font-mono text-2xs tracking-wide uppercase">View Resume</span>
-      </a>
-      <a
-        href="/resume.pdf"
-        download
-        aria-label="Download resume"
-        className="brutal-press flex items-center justify-center px-3.5 border-3 border-ink bg-paper text-ink brutal-shadow-sm cursor-pointer"
-      >
-        <DownloadIcon className="w-3.5 h-3.5" />
-      </a>
+    <div className="flex shrink-0 gap-3 border-t-3 border-ink px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
+      <Button asChild variant="outline" className="flex-1">
+        <a href="/resume.pdf" target="_blank" rel="noopener noreferrer">
+          View resume
+        </a>
+      </Button>
+      <Button asChild variant="outline" size="icon">
+        <a href="/resume.pdf" download aria-label="Download resume">
+          <DownloadIcon className="h-5 w-5" aria-hidden />
+        </a>
+      </Button>
     </div>
   );
 }
@@ -225,51 +200,34 @@ function ResumeFooter() {
 export function ResumeSidebar({ open, onOpenChange }: ResumeSidebarProps) {
   return (
     <>
-      {/* Desktop — permanently docked */}
-      <aside className="hidden lg:flex relative w-[320px] xl:w-[340px] flex-col bg-paper border-r-3 border-ink">
-        <div className="shrink-0 px-5 pt-5 pb-4 border-b-3 border-ink">
-          <span className="font-display text-2xs text-ink tracking-wide block mb-5">
-            PROFILE
-          </span>
-          <ResumeHeader TitleTag="h2" />
-          <ResumeContact />
-        </div>
-        <ScrollArea className="flex-1">
-          <div className="px-5 py-5">
-            <ResumeBody />
-          </div>
-        </ScrollArea>
+      <aside
+        aria-label="Resume"
+        className="hidden w-[352px] shrink-0 flex-col border-r-3 border-ink bg-paper lg:flex"
+      >
+        <ResumeHeader TitleTag="h2" />
+        <ResumeBody />
         <ResumeFooter />
       </aside>
 
-      {/* Mobile — slide-in sheet */}
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="left" className="lg:hidden">
+        <SheetContent side="left" className="w-full sm:w-[352px] lg:hidden">
           <DialogPrimitive.Description className="sr-only">
             Resume, skills, and work history for Jerico Dane Sanchez.
           </DialogPrimitive.Description>
-          <div className="shrink-0 px-5 pt-5 pb-4 border-b-3 border-ink">
-            <div className="flex items-center justify-between mb-5">
-              <span className="font-display text-2xs text-ink tracking-wide">
-                PROFILE
-              </span>
+          <ResumeHeader
+            TitleTag={DialogPrimitive.Title}
+            closeButton={
               <Button
-                variant="ghost"
+                variant="flat"
                 size="icon"
                 onClick={() => onOpenChange(false)}
-                aria-label="Close panel"
+                aria-label="Close resume"
               >
-                <CloseIcon className="w-4 h-4" />
+                <CloseIcon className="h-5 w-5" aria-hidden />
               </Button>
-            </div>
-            <ResumeHeader TitleTag={DialogPrimitive.Title} />
-            <ResumeContact />
-          </div>
-          <ScrollArea className="flex-1">
-            <div className="px-5 py-5">
-              <ResumeBody />
-            </div>
-          </ScrollArea>
+            }
+          />
+          <ResumeBody />
           <ResumeFooter />
         </SheetContent>
       </Sheet>

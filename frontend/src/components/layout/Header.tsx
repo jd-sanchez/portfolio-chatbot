@@ -1,8 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { StampText } from "@/components/StampText";
-import { BlinkCursor } from "@/components/BlinkCursor";
-import { DocumentIcon, PlusIcon, SunIcon, MoonIcon } from "@/components/icons";
+import { PlusIcon, SunIcon, MoonIcon } from "@/components/icons";
 
 interface HeaderProps {
   dark: boolean;
@@ -22,58 +19,32 @@ export function Header({
   onOpenResume,
 }: HeaderProps) {
   return (
-    <header className="shrink-0 bg-paper border-b-3 border-ink px-5 py-3.5">
-      <div className="flex items-center gap-3 max-w-2xl mx-auto lg:max-w-none">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={onOpenResume}
-          className="lg:hidden"
-          aria-label="View resume"
-        >
-          <DocumentIcon className="w-3.5 h-3.5" />
-          Resume
+    <header className="flex shrink-0 items-center gap-3 border-b-3 border-ink bg-paper px-4 py-3 sm:px-6">
+      <Button variant="flat" onClick={onOpenResume} className="lg:hidden">
+        Resume
+      </Button>
+
+      <h1 className="mr-auto font-display text-xl leading-none">PROXY</h1>
+
+      {hasMessages && (
+        <Button variant="flat" onClick={onNewChat} disabled={streaming} aria-label="New chat">
+          <PlusIcon className="h-5 w-5" aria-hidden />
+          <span className="hidden sm:inline">New chat</span>
         </Button>
+      )}
 
-        <div className="min-w-0">
-          <StampText className="font-display text-ink text-lg leading-tight tracking-tight uppercase">
-            PROXY
-          </StampText>
-          <p className="hidden sm:block font-mono text-[10px] text-ink-muted leading-tight mt-0.5">
-            jerico.portfolio
-            <BlinkCursor />
-          </p>
-        </div>
-
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {hasMessages && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onNewChat}
-              disabled={streaming}
-              aria-label="New chat"
-            >
-              <PlusIcon className="w-3 h-3" />
-              <span className="hidden sm:inline">NEW CHAT</span>
-            </Button>
-          )}
-
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={onToggleTheme}
-            aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-          >
-            {dark ? <SunIcon className="w-4 h-4" /> : <MoonIcon className="w-4 h-4" />}
-          </Button>
-
-          <Badge variant="online" className="gap-1.5 px-2.5 py-1.5 sm:px-3">
-            <span className="w-2 h-2 bg-signal-green animate-pulse motion-reduce:animate-none" />
-            <span className="hidden sm:inline">ONLINE</span>
-          </Badge>
-        </div>
-      </div>
+      <Button
+        variant="flat"
+        size="icon"
+        onClick={onToggleTheme}
+        aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      >
+        {dark ? (
+          <SunIcon className="h-5 w-5" aria-hidden />
+        ) : (
+          <MoonIcon className="h-5 w-5" aria-hidden />
+        )}
+      </Button>
     </header>
   );
 }

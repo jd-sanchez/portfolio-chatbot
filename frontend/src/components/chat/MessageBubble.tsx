@@ -1,54 +1,112 @@
-import { useRef } from "react";
+import { memo, useRef, useState } from "react";
 import type { Message } from "@/types";
+import { AnswerText } from "./AnswerText";
 import { BlinkCursor } from "@/components/BlinkCursor";
+import { Button } from "@/components/ui/button";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/motion";
+
+const COPIED_LABEL_MS = 1600;
+
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), COPIED_LABEL_MS);
+    } catch (error) {
+      console.error("[Proxy] copy failed:", error);
+    }
+  };
+
+  return (
+    <Button variant="text" size="text" onClick={copy}>
+      <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
+    </Button>
+  );
+}
 
 interface MessageBubbleProps {
   message: Message;
+  onRetry?: () => void;
+  onShowFull?: () => void;
 }
 
-export default function MessageBubble({ message }: MessageBubbleProps) {
-  const isUser = message.role === "user";
+function MessageBubble({ message, onRetry, onShowFull }: MessageBubbleProps) {
+  const { role, content, streaming = false, failed } = message;
+  const isUser = role === "user";
   const ref = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
       if (prefersReducedMotion() || !ref.current) return;
       gsap.from(ref.current, {
-        x: isUser ? 10 : -10,
+        y: 12,
         autoAlpha: 0,
-        duration: 0.18,
+        duration: 0.25,
         ease: "power4.out",
       });
     },
     { scope: ref }
   );
 
-  return (
-    <div ref={ref} className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}>
-      {/* Speaker label */}
-      <p
-        className={`font-display text-2xs tracking-wide mb-1.5 ${
-          isUser ? "text-ink-muted" : "text-red-700 dark:text-accent"
-        }`}
-      >
-        {isUser ? "YOU" : "PROXY"} <span className="opacity-70">▶</span>
-      </p>
+  if (isUser) {
+    return (
+      <div ref={ref} className="mt-14 first:mt-0">
+        <h2 className="w-fit max-w-full px-5 py-3 text-base leading-relaxed whitespace-pre-wrap break-words border-3 border-ink brutal-shadow-sm bg-accent text-accent-ink">
+          <span className="sr-only">You asked: </span>
+          {content}
+        </h2>
+      </div>
+    );
+  }
 
-      <div className={isUser ? "max-w-[70%]" : "max-w-[90%] w-full"}>
-        <div
-          className={`px-5 py-4 text-sm leading-relaxed border-3 border-ink brutal-shadow-sm ${
-            isUser ? "bg-accent text-accent-ink" : "bg-paper text-ink"
-          }`}
-        >
-          <span className="whitespace-pre-wrap break-words">{message.content}</span>
-          {message.streaming && (
-            <BlinkCursor className="inline-block w-2 h-3.5 bg-ink ml-0.5 align-middle">
-              {""}
-            </BlinkCursor>
-          )}
+  const searching = streaming && !content;
+  const stoppedEarly = !streaming && !content && !failed;
+
+  return (
+    <div ref={ref} className="mt-8">
+      {searching && (
+        <p role="status" className="font-mono text-sm text-ink-muted">
+          Searching Jerico's files
+          <BlinkCursor />
+        </p>
+      )}
+
+      {content && (
+        <div onClick={streaming ? onShowFull : undefined}>
+          <AnswerText content={content} streaming={streaming} />
         </div>
+      )}
+
+      {stoppedEarly && <p className="text-sm text-ink-muted">Stopped before an answer came back.</p>}
+
+      {failed && (
+        <p role="alert" className="mt-4 text-sm">
+          Something went wrong and the answer couldn't be finished.
+        </p>
+      )}
+
+      <div className="mt-2 flex min-h-11 items-center gap-4">
+        {streaming && content && (
+          <Button variant="text" size="text" onClick={onShowFull}>
+            Show all
+          </Button>
+        )}
+        {!streaming && content && <CopyButton text={content} />}
+        {!streaming && onRetry && (failed || stoppedEarly) && (
+          <Button variant="outline" onClick={onRetry}>
+            Try again
+          </Button>
+        )}
       </div>
     </div>
   );
 }
+
+export default memo(
+  MessageBubble,
+  (before, after) =>
+    before.message === after.message && Boolean(before.onRetry) === Boolean(after.onRetry)
+);

@@ -8,11 +8,22 @@ import { useChatStream } from "@/hooks/useChatStream";
 
 export default function App() {
   const { dark, toggleTheme } = useTheme();
-  const { messages, input, setInput, streaming, sendMessage, newChat } = useChatStream();
+  const {
+    messages,
+    input,
+    setInput,
+    streaming,
+    sendMessage,
+    askSuggested,
+    retry,
+    stop,
+    showFullReply,
+    newChat,
+  } = useChatStream();
   const [showResume, setShowResume] = useState(false);
 
   return (
-    <div className="h-screen flex overflow-hidden">
+    <div className="h-dvh flex overflow-hidden">
       <ResumeSidebar open={showResume} onOpenChange={setShowResume} />
 
       <div className="flex flex-col flex-1 min-w-0">
@@ -25,13 +36,20 @@ export default function App() {
           onOpenResume={() => setShowResume(true)}
         />
 
-        <ChatWindow messages={messages} onSuggestedQuestion={(q) => sendMessage(q)} />
+        <ChatWindow
+          messages={messages}
+          streaming={streaming}
+          onSuggestedQuestion={askSuggested}
+          onRetry={retry}
+          onShowFull={showFullReply}
+        />
 
         <InputBar
           value={input}
           onChange={setInput}
           onSubmit={() => sendMessage(input)}
-          disabled={streaming}
+          onStop={stop}
+          streaming={streaming}
         />
       </div>
     </div>

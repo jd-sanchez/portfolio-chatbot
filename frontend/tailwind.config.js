@@ -24,8 +24,7 @@ export default {
         mono: ['"Fragment Mono"', "monospace"],
       },
       fontSize: {
-        "3xs": ["10px", { lineHeight: "1.5", letterSpacing: "0.02em" }],
-        "2xs": ["11.5px", { lineHeight: "1.5", letterSpacing: "0.01em" }],
+        headline: ["clamp(1.75rem, 4.2vw, 2.875rem)", { lineHeight: "1.04", letterSpacing: "-0.025em" }],
       },
       colors: {
         paper: {
@@ -42,9 +41,9 @@ export default {
           DEFAULT: "#FF3B2F",
           ink: "#0A0A0A",
         },
-        signal: {
-          green: "#16A34A",
-        },
+      },
+      outlineWidth: {
+        3: "3px",
       },
       borderWidth: {
         3: "3px",

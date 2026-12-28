@@ -17,7 +17,7 @@ const ScrollArea = React.forwardRef<
   >
     <ScrollAreaPrimitive.Viewport
       ref={viewportRef}
-      className={cn("h-full w-full", viewportClassName)}
+      className={cn("h-full w-full [&>div]:!block", viewportClassName)}
     >
       {children}
     </ScrollAreaPrimitive.Viewport>
@@ -36,8 +36,8 @@ const ScrollBar = React.forwardRef<
     orientation={orientation}
     className={cn(
       "flex touch-none select-none",
-      orientation === "vertical" && "h-full w-3 border-l-2 border-l-ink p-[2px]",
-      orientation === "horizontal" && "h-3 flex-col border-t-2 border-t-ink p-[2px]",
+      orientation === "vertical" && "h-full w-2",
+      orientation === "horizontal" && "h-2 flex-col",
       className
     )}
     {...props}
