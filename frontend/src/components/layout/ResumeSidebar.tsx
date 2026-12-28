@@ -173,7 +173,7 @@ function ResumeHeader({ TitleTag, closeButton }: ResumeHeaderProps) {
         <TitleTag className="mb-3.5 font-display text-3xl leading-none tracking-tight">
           Jerico Dane Sanchez
         </TitleTag>
-        <p>Full Stack Developer</p>
+        <p>Software Engineer</p>
         <p className="text-ink-muted">Pateros, Metro Manila</p>
         <a
           href="mailto:sanchezjericodane@gmail.com"
