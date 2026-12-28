@@ -9,6 +9,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy source
 COPY . .
 
+# Embed at build time: doing it on boot exceeds 512 MB hosts and gets OOM-killed.
+RUN python -c "from ingest import get_or_create_vector_store; get_or_create_vector_store()"
+
 # Expose port
 EXPOSE 8000
 

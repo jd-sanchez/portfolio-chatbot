@@ -132,4 +132,4 @@ Backend and frontend are deployed separately, on different domains, so `docker-c
 
 - **Railway (backend):** set the `ALLOWED_ORIGINS` env var to your Vercel domain(s), e.g. `https://your-app.vercel.app`. Without this, the browser will block every request with a CORS error. `GROQ_API_KEY` is required as usual. Railway injects its own `PORT`; the Dockerfile already binds to it.
 - **Vercel (frontend):** set the `VITE_API_URL` env var (Project Settings → Environment Variables) to the Railway backend's public URL, e.g. `https://your-backend.up.railway.app`. This is read at *build* time, so redeploy after changing it. Also set the project's **Root Directory** to `frontend/` since this is a monorepo.
-- The vector store rebuilds automatically on the backend's first boot if `chroma_db/` isn't present (Railway's filesystem is ephemeral by default, so this happens on every deploy) — first request after a deploy will be slower while it re-embeds the knowledge base.
+- The vector store and embedding model are baked into the backend image at build time, so startup fits in 512 MB of RAM. Knowledge base edits take effect on the next deploy.
