@@ -23,7 +23,7 @@ Relevant Coursework: Software Engineering, Artificial Intelligence, Database Sys
 **August 2026 – Present**
 - Works as a software engineer across multiple enterprise clients.
 - Handles requests directly from clients.
-- Implements solutions for those clients, including work that has sped up queries.
+- Implements solutions for those clients.
 - Main stack at oboda: TypeScript, React, Next.js, NestJS, Prisma, and the OpenAI API.
 - Uses Claude Code for AI-assisted development workflow at oboda.
 

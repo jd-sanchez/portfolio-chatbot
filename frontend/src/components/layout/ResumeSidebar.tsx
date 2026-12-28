@@ -34,7 +34,7 @@ const EXPERIENCE = [
     role: "Software Engineer",
     org: "oboda",
     period: "Aug 2026 – Present",
-    desc: "Working across multiple enterprise clients, handling their requests directly and implementing solutions, including work that has sped up queries. Mainly TypeScript, React, Next.js, NestJS, Prisma, and the OpenAI API, with Claude Code for workflow.",
+    desc: "Working across multiple enterprise clients, handling their requests directly and implementing solutions. Mainly TypeScript, React, Next.js, NestJS, Prisma, and the OpenAI API, with Claude Code for workflow.",
   },
   {
     role: "Full Stack Developer",
