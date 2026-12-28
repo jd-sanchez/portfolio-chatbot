@@ -4,7 +4,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
-import { CloseIcon, DownloadIcon } from "@/components/icons";
+import { CloseIcon } from "@/components/icons";
 
 interface ResumeSidebarProps {
   open: boolean;
@@ -112,7 +112,7 @@ function ResumeSection({ title, children }: { title: string; children: ReactNode
 function ResumeBody() {
   return (
     <ScrollArea className="min-h-0 flex-1">
-      <div className="px-6 pb-7 pt-5 text-sm">
+      <div className="px-6 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-5 text-sm">
         <p>Full Stack · AI / ML · Automation</p>
 
         <ResumeSection title="Experience">
@@ -187,23 +187,6 @@ function ResumeHeader({ TitleTag, closeButton }: ResumeHeaderProps) {
   );
 }
 
-function ResumeFooter() {
-  return (
-    <div className="flex shrink-0 gap-3 border-t-3 border-ink px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
-      <Button asChild variant="outline" className="flex-1">
-        <a href="/resume.pdf" target="_blank" rel="noopener noreferrer">
-          View resume
-        </a>
-      </Button>
-      <Button asChild variant="outline" size="icon">
-        <a href="/resume.pdf" download aria-label="Download resume">
-          <DownloadIcon className="h-5 w-5" aria-hidden />
-        </a>
-      </Button>
-    </div>
-  );
-}
-
 export function ResumeSidebar({ open, onOpenChange }: ResumeSidebarProps) {
   return (
     <>
@@ -213,7 +196,6 @@ export function ResumeSidebar({ open, onOpenChange }: ResumeSidebarProps) {
       >
         <ResumeHeader TitleTag="h2" />
         <ResumeBody />
-        <ResumeFooter />
       </aside>
 
       <Sheet open={open} onOpenChange={onOpenChange}>
@@ -235,7 +217,6 @@ export function ResumeSidebar({ open, onOpenChange }: ResumeSidebarProps) {
             }
           />
           <ResumeBody />
-          <ResumeFooter />
         </SheetContent>
       </Sheet>
     </>
