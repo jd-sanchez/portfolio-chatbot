@@ -32,7 +32,6 @@ He is available for both remote and on-site positions.
 
 ## Contact Information
 - Email: sanchezjericodane@gmail.com
-- Phone: +63 956 762 2733
 - Location: Pateros, Metro Manila, Philippines
 
 ## Notes for Recruiters

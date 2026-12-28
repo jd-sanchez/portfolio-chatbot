@@ -2,7 +2,6 @@
 
 ## Contact Information
 - Email: sanchezjericodane@gmail.com
-- Phone: +63 956 762 2733
 - Location: Pateros, Metro Manila, Philippines
 
 ## Target Role
