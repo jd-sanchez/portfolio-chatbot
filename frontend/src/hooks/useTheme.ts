@@ -2,18 +2,11 @@ import { useEffect, useState } from "react";
 
 /** Dark/light mode, persisted to localStorage, defaulting to dark. */
 export function useTheme() {
-  const [dark, setDark] = useState<boolean>(() => {
-    const saved = localStorage.getItem("theme");
-    if (saved) return saved === "dark";
-    return true;
-  });
+  // index.html sets the class from the saved theme before the page first paints.
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
 
   useEffect(() => {
-    if (dark) {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
+    document.documentElement.classList.toggle("dark", dark);
     localStorage.setItem("theme", dark ? "dark" : "light");
   }, [dark]);
 
