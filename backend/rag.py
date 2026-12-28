@@ -4,12 +4,16 @@ The function in this module retrieves relevant knowledge-base chunks, injects
 them into the final user message, and streams tokens from Groq's chat model.
 """
 
-import os
 from typing import AsyncIterator
 
+from groq import APIError
 from langchain_groq import ChatGroq
 from langchain.schema import HumanMessage, AIMessage, SystemMessage
 from langchain_chroma import Chroma
+
+PRIMARY_MODEL = "openai/gpt-oss-120b"
+# Groq counts limits per model, so the backup has its own daily allowance.
+BACKUP_MODEL = "openai/gpt-oss-20b"
 
 # The assistant is intentionally constrained to retrieved portfolio context so
 # it does not invent credentials, projects, or contact details.
@@ -60,11 +64,10 @@ async def stream_rag_response(
 
     # The model streams partial tokens, which the API forwards directly to the
     # frontend through server-sent events.
-    llm = ChatGroq(
-        model="openai/gpt-oss-120b",
-        temperature=0.4,
-        api_key=os.environ["GROQ_API_KEY"],
-    )
+    # Retries are off for the primary so a rate limit switches models at once.
+    primary = ChatGroq(model=PRIMARY_MODEL, temperature=0.4, max_retries=0)
+    backup = ChatGroq(model=BACKUP_MODEL, temperature=0.4)
+    llm = primary.with_fallbacks([backup], exceptions_to_handle=(APIError,))
 
     async for chunk in llm.astream(messages):
         if chunk.content:
