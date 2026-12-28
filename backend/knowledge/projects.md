@@ -53,13 +53,13 @@ A RAG-based conversational portfolio assistant that lets recruiters and visitors
 - LangChain (RAG orchestration)
 - ChromaDB (local vector store)
 - FastEmbed — BAAI/bge-small-en-v1.5 (local embeddings, no API dependency)
-- Groq API — Llama 3.3 70B (LLM)
+- Groq API — GPT-OSS 120B (LLM)
 - FastAPI (backend with SSE streaming)
 - React 18 + TypeScript + Tailwind CSS (frontend)
 - Docker + Docker Compose
 
 ### Key Features
-- Markdown-aware chunking with section-boundary splitting and top-5 cosine similarity retrieval.
+- Markdown-aware chunking with section-boundary splitting and top-8 cosine similarity retrieval.
 - Fully local FastEmbed embedding model — no embedding API costs.
 - SSE streaming for real-time token delivery to the frontend.
 - Grounded answers from actual resume data — no hallucinations.

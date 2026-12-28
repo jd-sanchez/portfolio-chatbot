@@ -55,8 +55,8 @@ Relevant Coursework: Software Engineering, Artificial Intelligence, Database Sys
 
 ### Proxy — RAG-Powered Portfolio Chatbot
 **February 2026**
-- Built a RAG-powered portfolio chatbot using LangChain, ChromaDB, and FastEmbed to let recruiters conversationally query a personal knowledge base, grounding Llama 3.3 70B (Groq API) responses with retrieved context for accurate, relevant answers.
-- Implemented markdown-aware chunking with section-boundary splitting and top-5 cosine similarity retrieval, using a fully local FastEmbed embedding model with no API dependency, keeping inference costs minimal.
+- Built a RAG-powered portfolio chatbot using LangChain, ChromaDB, and FastEmbed to let recruiters conversationally query a personal knowledge base, grounding GPT-OSS 120B (Groq API) responses with retrieved context for accurate, relevant answers.
+- Implemented markdown-aware chunking with section-boundary splitting and top-8 cosine similarity retrieval, using a fully local FastEmbed embedding model with no API dependency, keeping inference costs minimal.
 
 ---
 
