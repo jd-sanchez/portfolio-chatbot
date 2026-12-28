@@ -59,7 +59,7 @@ import main
 
 SECTION = SimpleNamespace(
     page_content="Built Sinehan",
-    metadata={"document": "Projects", "section": "Sinehan"},
+    metadata={"document": "Projects", "section": "Sinehan", "start_index": 0},
 )
 main.vector_store = SimpleNamespace(
     get=lambda include: {"ids": ["1"]},

@@ -6,7 +6,7 @@ Run with: python -m unittest test_follow_up_search
 import unittest
 
 from ingest import get_or_create_vector_store
-from rag import build_search_query, choose_sources, rank_sections
+from rag import build_context, build_search_query, choose_sources, rank_sections
 
 SINEHAN = "What is Sinehan and how does it work?"
 THESIS = "Tell me about his undergraduate thesis"
@@ -46,6 +46,13 @@ class FollowUpSearchTest(unittest.TestCase):
                 sources = choose_sources(rank_sections(question, history, vector_store))
                 self.assertTrue(any(expected in source["text"] for source in sources))
                 self.assertLess(len(sources), 16)
+
+    def test_gives_the_model_jobs_newest_first(self):
+        ranked = rank_sections(WORK, [], get_or_create_vector_store())
+        context = build_context(ranked, choose_sources(ranked))
+        jobs = ["— oboda", "— CINTERLabs", "— Moonchild", "— Stable Studio"]
+        positions = [context.index(job, context.index("## Work Experience")) for job in jobs]
+        self.assertEqual(positions, sorted(positions))
 
     def test_searches_the_question_alone_when_it_is_the_first(self):
         self.assertEqual(build_search_query(RUBRIC, []), RUBRIC)

@@ -89,6 +89,16 @@ def choose_sources(ranked: list[tuple[Document, float]]) -> list[dict]:
     ]
 
 
+def build_context(ranked: list[tuple[Document, float]], sources: list[dict]) -> str:
+    """Join the chosen sections in file order, which lists jobs and projects newest first."""
+    chosen = {source["text"] for source in sources}
+    in_file_order = sorted(
+        (doc for doc, _ in ranked if doc.page_content in chosen),
+        key=lambda doc: (doc.metadata["document"], doc.metadata["start_index"]),
+    )
+    return "\n\n---\n\n".join(doc.page_content for doc in in_file_order)
+
+
 def label_tokens(model: str) -> Callable[[AsyncIterator[AIMessageChunk]], AsyncIterator[tuple[str, str]]]:
     """Pair each token with its model, because Groq's client doesn't say which one replied."""
     async def label(chunks: AsyncIterator[AIMessageChunk]) -> AsyncIterator[tuple[str, str]]:
@@ -116,7 +126,7 @@ async def stream_rag_response(
 
     ranked = rank_sections(query, history, vector_store)
     sources = choose_sources(ranked)
-    context = "\n\n---\n\n".join(source["text"] for source in sources)
+    context = build_context(ranked, sources)
     section_names = "; ".join(dict.fromkeys(doc.metadata["section"] for doc, _ in ranked))
     yield {"trace": {"sources": sources, "search_ms": elapsed_ms()}}
 
