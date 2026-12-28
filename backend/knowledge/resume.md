@@ -29,7 +29,7 @@ Relevant Coursework: Software Engineering, Artificial Intelligence, Database Sys
 
 ### Full Stack Developer — CINTERLabs
 **September 2025 – May 2026 | Los Baños, Laguna**
-- Developed a Flutter wellness tracking app for UPLB's OH WaW Program, targeting 11,000+ university constituents, built on an offline-first architecture where data is written to SQLite locally first, then synced to an Express.js/MongoDB backend on connectivity.
+- Developed a Flutter wellness tracking app for UPLB's OH WaW Program, targeting 11,000+ university constituents (the intended audience, not a user count), built on an offline-first architecture where data is written to SQLite locally first, then synced to an Express.js/MongoDB backend on connectivity.
 - Delivered offline-capable meal tracking with on-device YOLOv11 AI detection across 95+ Filipino food classes and a gamification system to drive sustained healthy behavior.
 - Built an admin event management system with full CRUD and attendance tracking, secured via Google OAuth and role-based JWT authentication across constituent and admin flows.
 

@@ -71,7 +71,7 @@ A RAG-based conversational portfolio assistant that lets recruiters and visitors
 **Type:** Full-Stack Mobile Application (Work)
 
 ### Overview
-A Flutter wellness tracking app built at CINTERLabs for the University of the Philippines Los Baños' OH WaW Program, targeting 11,000+ UPLB constituents. Built on an offline-first architecture: data is written to SQLite locally first, then synced to an Express.js/MongoDB backend on connectivity.
+A Flutter wellness tracking app built at CINTERLabs for the University of the Philippines Los Baños' OH WaW Program, targeting 11,000+ UPLB constituents (the intended audience, not a user count). Built on an offline-first architecture: data is written to SQLite locally first, then synced to an Express.js/MongoDB backend on connectivity.
 
 ### Tech Stack
 - Flutter + Dart (mobile frontend, offline-first via local SQLite)

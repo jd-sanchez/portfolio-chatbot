@@ -26,8 +26,8 @@ class IngestTest(unittest.TestCase):
         self.assertEqual(section, "Work Experience › Software Engineer — oboda (current role)")
 
     def test_lists_every_section_in_a_merged_chunk(self):
-        section = self.find("JLPT").metadata["section"]
-        self.assertEqual(section, "Personal Interests, Contact Information, Notes for Recruiters")
+        section = self.find("## Education").metadata["section"]
+        self.assertEqual(section, "Contact Information, Areas of Focus, Education")
 
     def test_every_chunk_is_named(self):
         self.assertTrue(all(chunk.metadata["section"] for chunk in self.chunks))
