@@ -4,16 +4,19 @@ The function in this module retrieves relevant knowledge-base chunks, injects
 them into the final user message, and streams tokens from Groq's chat model.
 """
 
+import logging
 from time import perf_counter
-from typing import AsyncIterator, Callable
+from typing import AsyncIterator
 
 from groq import APIError
 from langchain_groq import ChatGroq
 from langchain.schema import AIMessage, Document, HumanMessage, SystemMessage
 from langchain_chroma import Chroma
-from langchain_core.messages import AIMessageChunk
+from langchain_core.messages import BaseMessage
 
 from ingest import SECTION_SEPARATOR
+
+logger = logging.getLogger("uvicorn.error")
 
 PRIMARY_MODEL = "openai/gpt-oss-120b"
 # Groq counts limits per model, so the backup has its own daily allowance.
@@ -101,14 +104,26 @@ def build_context(ranked: list[tuple[Document, float]], sources: list[dict]) -> 
     return "\n\n---\n\n".join(doc.page_content for doc in in_file_order)
 
 
-def label_tokens(model: str) -> Callable[[AsyncIterator[AIMessageChunk]], AsyncIterator[tuple[str, str]]]:
-    """Pair each token with its model, because Groq's client doesn't say which one replied."""
-    async def label(chunks: AsyncIterator[AIMessageChunk]) -> AsyncIterator[tuple[str, str]]:
-        async for chunk in chunks:
-            if chunk.content:
-                yield model, chunk.content
-
-    return label
+async def stream_tokens(messages: list[BaseMessage]) -> AsyncIterator[tuple[str, str]]:
+    """Yield each token with the model that wrote it, trying the backup if the primary fails."""
+    # Retries are off for the primary so a rate limit switches models at once.
+    models = (
+        ChatGroq(model=PRIMARY_MODEL, temperature=TEMPERATURE, max_retries=0),
+        ChatGroq(model=BACKUP_MODEL, temperature=TEMPERATURE),
+    )
+    replying = False
+    for model in models:
+        try:
+            async for chunk in model.astream(messages):
+                if chunk.content:
+                    replying = True
+                    yield model.model_name, chunk.content
+            return
+        except APIError as error:
+            logger.warning("%s failed: %s", model.model_name, error)
+            # Switching mid-answer would repeat text the visitor has already seen.
+            if replying or model is models[-1]:
+                raise
 
 
 async def stream_rag_response(
@@ -153,15 +168,8 @@ async def stream_rag_response(
 
     # The model streams partial tokens, which the API forwards directly to the
     # frontend through server-sent events.
-    # Retries are off for the primary so a rate limit switches models at once.
-    primary = ChatGroq(model=PRIMARY_MODEL, temperature=TEMPERATURE, max_retries=0)
-    backup = ChatGroq(model=BACKUP_MODEL, temperature=TEMPERATURE)
-    llm = (primary | label_tokens(PRIMARY_MODEL)).with_fallbacks(
-        [backup | label_tokens(BACKUP_MODEL)], exceptions_to_handle=(APIError,)
-    )
-
     replying = False
-    async for model, token in llm.astream(messages):
+    async for model, token in stream_tokens(messages):
         if not replying:
             replying = True
             yield {

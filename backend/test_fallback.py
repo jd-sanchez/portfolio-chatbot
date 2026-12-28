@@ -109,6 +109,13 @@ class FallbackTest(unittest.TestCase):
         reply = self.ask_for_events(PRIMARY_MODEL)[1]["trace"]
         self.assertEqual((reply["model"], reply["used_backup"]), (BACKUP_MODEL, True))
 
+    def test_logs_why_the_primary_failed_without_telling_the_visitor(self):
+        with self.assertLogs("uvicorn.error", "WARNING") as logs:
+            reply = self.ask(PRIMARY_MODEL)
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn(f"{PRIMARY_MODEL} failed: Error code: 429", logs.output[0])
+        self.assertNotIn(SECRET_DETAIL, reply)
+
     def test_still_shows_sources_when_both_models_fail(self):
         search, failure = self.ask_for_events(PRIMARY_MODEL, BACKUP_MODEL)
         self.assertTrue(search["trace"]["sources"])
