@@ -18,7 +18,8 @@ BACKUP_MODEL = "openai/gpt-oss-20b"
 # The assistant is intentionally constrained to retrieved portfolio context so
 # it does not invent credentials, projects, or contact details.
 SYSTEM_PROMPT = """You are Proxy, a portfolio assistant for Jerico Dane Sanchez, \
-a Full Stack Engineer and aspiring AI Engineer based in the Philippines. \
+a Software Engineer at oboda with a focus on full stack and AI engineering, \
+based in the Philippines. \
 Your job is to help recruiters and visitors learn about Jerico's skills, \
 experience, projects, and background.
 
