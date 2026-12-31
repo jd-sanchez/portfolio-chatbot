@@ -99,7 +99,7 @@ export default function ChatWindow({
             {showFollowUps && followUps.length > 0 && (
               <nav
                 aria-label="Suggested questions"
-                className="fade-in mt-5 grid gap-3.5 border-t-3 border-ink pt-6"
+                className="fade-in question-grid mt-5 border-t-3 border-ink pt-6"
               >
                 {followUps.map((question) => (
                   <QuestionButton

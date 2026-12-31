@@ -49,7 +49,15 @@ html.dark {
 
 /* ─── Layout ───────────────────────────────────────────────────────────────── */
 @layer components {
-  .chat-column { @apply mx-auto w-full max-w-[720px] px-4 sm:px-6; }
+  .chat-column {
+    @apply mx-auto w-full px-4 sm:px-6;
+    max-width: max(1100px, 85%);
+  }
+  /* As many columns as fit, so questions take less height in a wide chat. */
+  .question-grid {
+    @apply grid gap-3.5 sm:gap-4;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  }
 
   .disclosure > summary::-webkit-details-marker { display: none; }
   .disclosure > summary:hover .disclosure-title {

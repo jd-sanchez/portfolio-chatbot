@@ -6,11 +6,14 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { CloseIcon } from "@/components/icons";
 import { prefersReducedMotion } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 import { EXPERIENCE, PROJECTS, SKILLS } from "@/lib/resume";
 import type { FoundEntry } from "@/types";
 
 interface ResumeSidebarProps {
   foundEntry: FoundEntry | null;
+  /** Desktop width in pixels; 0 hides it. */
+  width: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -144,7 +147,7 @@ function ResumeHeader({ TitleTag, closeButton }: ResumeHeaderProps) {
         <p className="text-ink-muted">Pateros, Metro Manila</p>
         <a
           href="mailto:sanchezjericodane@gmail.com"
-          className="focus-brutal mt-2.5 inline-block underline decoration-2 underline-offset-4 hover:bg-paper-alt"
+          className="focus-brutal mt-2.5 inline-block break-all underline decoration-2 underline-offset-4 hover:bg-paper-alt"
         >
           sanchezjericodane@gmail.com
         </a>
@@ -154,12 +157,13 @@ function ResumeHeader({ TitleTag, closeButton }: ResumeHeaderProps) {
   );
 }
 
-export function ResumeSidebar({ foundEntry, open, onOpenChange }: ResumeSidebarProps) {
+export function ResumeSidebar({ foundEntry, width, open, onOpenChange }: ResumeSidebarProps) {
   return (
     <>
       <aside
         aria-label="Resume"
-        className="hidden w-[352px] shrink-0 flex-col border-r-3 border-ink bg-paper lg:flex"
+        style={{ width }}
+        className={cn("hidden shrink-0 flex-col bg-paper", width > 0 && "lg:flex")}
       >
         <ResumeHeader TitleTag="h2" />
         <ResumeBody foundEntry={foundEntry} />

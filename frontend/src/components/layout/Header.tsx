@@ -7,6 +7,7 @@ interface HeaderProps {
   hasMessages: boolean;
   streaming: boolean;
   onNewChat: () => void;
+  resumeHidden: boolean;
   onOpenResume: () => void;
 }
 
@@ -16,11 +17,12 @@ export function Header({
   hasMessages,
   streaming,
   onNewChat,
+  resumeHidden,
   onOpenResume,
 }: HeaderProps) {
   return (
     <header className="flex shrink-0 items-center gap-3 border-b-3 border-ink bg-paper px-4 py-3 sm:px-6">
-      <Button variant="flat" onClick={onOpenResume} className="lg:hidden">
+      <Button variant="flat" onClick={onOpenResume} className={resumeHidden ? undefined : "lg:hidden"}>
         Resume
       </Button>
 

@@ -49,7 +49,7 @@ export default function SuggestedQuestions({ onSelect }: SuggestedQuestionsProps
       <p className="mb-6 mt-3 text-sm text-ink-muted sm:mb-8 sm:mt-4 sm:text-base">
         Jerico's portfolio assistant
       </p>
-      <ul className="grid gap-3.5 sm:grid-cols-2 sm:gap-4">
+      <ul className="question-grid">
         {SUGGESTED_QUESTIONS.map((question) => (
           <li key={question.text} className="question-item">
             <QuestionButton question={question} onSelect={onSelect} showLabel className="h-full" />

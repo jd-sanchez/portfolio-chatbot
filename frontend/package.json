@@ -6,7 +6,7 @@
     "dev": "vite --host",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types tests/reveal.test.ts && node --experimental-strip-types tests/resume.test.ts && node --experimental-strip-types tests/lineBreaks.test.ts"
+    "test": "node --experimental-strip-types tests/reveal.test.ts && node --experimental-strip-types tests/resume.test.ts && node --experimental-strip-types tests/lineBreaks.test.ts && node --experimental-strip-types tests/resumeWidth.test.ts"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
