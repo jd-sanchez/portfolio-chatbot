@@ -1,7 +1,6 @@
 import Markdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { remarkLineBreaks } from "@/lib/lineBreaks";
-import { completePartialMarkdown } from "@/lib/reveal";
 
 const REMARK_PLUGINS = [remarkGfm, remarkLineBreaks];
 
@@ -25,9 +24,9 @@ interface AnswerTextProps {
 
 export function AnswerText({ content, streaming }: AnswerTextProps) {
   return (
-    <div className={streaming ? "answer answer-typing" : "answer"}>
+    <div className={streaming ? "answer cursor-pointer" : "answer"}>
       <Markdown remarkPlugins={REMARK_PLUGINS} components={COMPONENTS} disallowedElements={["img"]}>
-        {streaming ? completePartialMarkdown(content) : content}
+        {content}
       </Markdown>
     </div>
   );

@@ -92,7 +92,7 @@ function MessageBubble({ message, onRetry, onShowFull, onShowInResume }: Message
         </p>
       )}
 
-      <div className="mt-2 flex min-h-11 items-center gap-4">
+      <div key={String(streaming)} className="fade-in mt-2 flex min-h-11 items-center gap-4">
         {streaming && content && (
           <Button variant="text" size="text" onClick={onShowFull}>
             Show all

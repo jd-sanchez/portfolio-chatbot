@@ -138,12 +138,10 @@ html.dark {
   }
   .answer-table tr:last-child td { @apply border-b-0; }
 
-  .answer-typing { @apply cursor-pointer; }
-  .answer-typing > :last-child:not(ul, ol, pre, .answer-table)::after,
-  .answer-typing > :is(ul, ol):last-child > li:last-child::after {
-    content: "";
-    @apply ml-1 inline-block h-[1em] w-2 bg-accent align-[-0.15em];
-  }
+  .fade-in,
+  .answer > :not(p, ul, ol, .answer-table),
+  .answer :is(li, tr) { animation: fade-in 600ms ease-out backwards; }
+  .answer > p { animation: fade-down 800ms ease-out backwards; }
 }
 
 /* ─── Utilities ─────────────────────────────────────────────────────────────── */
@@ -170,6 +168,20 @@ html.dark {
   .focus-brutal {
     @apply focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent;
   }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+/* Slides a soft edge down the paragraph, so its lines appear top to bottom. */
+@keyframes fade-down {
+  from, to {
+    mask-image: linear-gradient(black 33%, transparent 67%);
+    mask-size: 100% 300%;
+  }
+  from { mask-position: 0 100%; }
+  to { mask-position: 0 0; }
 }
 
 @keyframes entry-found {

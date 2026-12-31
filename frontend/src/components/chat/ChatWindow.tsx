@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Message } from "@/types";
+import { prefersReducedMotion } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import MessageBubble from "./MessageBubble";
@@ -45,7 +46,10 @@ export default function ChatWindow({
       setFollowing(false);
       return;
     }
-    viewport.scrollTop = scrollHeight;
+    viewport.scrollTo({
+      top: scrollHeight,
+      behavior: prefersReducedMotion() ? "instant" : "smooth",
+    });
     previousScrollTop.current = viewport.scrollTop;
   }, [messages, following]);
 
@@ -95,7 +99,7 @@ export default function ChatWindow({
             {showFollowUps && followUps.length > 0 && (
               <nav
                 aria-label="Suggested questions"
-                className="mt-5 grid gap-3.5 border-t-3 border-ink pt-6"
+                className="fade-in mt-5 grid gap-3.5 border-t-3 border-ink pt-6"
               >
                 {followUps.map((question) => (
                   <QuestionButton

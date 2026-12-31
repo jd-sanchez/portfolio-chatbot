@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { prefersReducedMotion } from "@/lib/motion";
-import { advanceReveal } from "@/lib/reveal";
+import { advanceReveal, wholeLines } from "@/lib/reveal";
 import type { Message, Trace } from "@/types";
 
 const API_BASE = import.meta.env.VITE_API_URL ?? "";
@@ -74,6 +74,7 @@ function revealReply(reply: Reply, onReveal: (text: string) => void) {
 
   return new Promise<void>((resolve, reject) => {
     let shown = 0;
+    let visibleText = "";
     let previousTime = performance.now();
 
     const revealFrame = (time: number) => {
@@ -81,11 +82,15 @@ function revealReply(reply: Reply, onReveal: (text: string) => void) {
 
       const total = reply.received.length;
       const next = reply.instant ? total : advanceReveal(shown, total, time - previousTime);
-      if (Math.floor(next) > Math.floor(shown)) onReveal(reply.received.slice(0, next));
+      const nextText = wholeLines(reply.received, next, reply.complete);
+      if (nextText.length > visibleText.length) {
+        visibleText = nextText;
+        onReveal(visibleText);
+      }
       shown = next;
       previousTime = time;
 
-      if (reply.complete && shown >= total) return resolve();
+      if (reply.complete && visibleText.length >= total) return resolve();
       requestAnimationFrame(revealFrame);
     };
     requestAnimationFrame(revealFrame);
